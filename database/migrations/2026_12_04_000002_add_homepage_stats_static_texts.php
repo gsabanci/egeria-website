@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 class AddHomepageStatsStaticTexts extends Migration
 {
     private const TEXTS = [
-        ['sayac-1-deger', 'Ana Sayfa Sayaç 1 - Değer', ['tr' => '18+', 'en' => '18+', 'bg' => '18+']],
+        ['sayac-1-deger', 'Ana Sayfa Sayaç 1 - Değer', ['tr' => '19+', 'en' => '19+', 'bg' => '19+']],
         ['sayac-1-etiket', 'Ana Sayfa Sayaç 1 - Etiket', ['tr' => 'Yıllık deneyim', 'en' => 'Years of experience', 'bg' => 'Години опит']],
         ['sayac-2-deger', 'Ana Sayfa Sayaç 2 - Değer', ['tr' => '100+', 'en' => '100+', 'bg' => '100+']],
         ['sayac-2-etiket', 'Ana Sayfa Sayaç 2 - Etiket', ['tr' => 'Başarılı ERP projesi', 'en' => 'Successful ERP projects', 'bg' => 'Успешни ERP проекта']],
