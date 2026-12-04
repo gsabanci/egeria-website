@@ -98,9 +98,8 @@ class industryController extends Controller
         $update->second_title=$r->second_title;
         $update->second_title_subtitle=$r->second_title_subtitle;
         $update->content_area_title=$r->content_area_title;
-        if (!is_null($r->image)) {
-            $image_name=$r->file('image')->getClientOriginalName();
-            $r->file('image')->move(storage_path('app/public/industry_photos/'),$image_name);
+        if ($r->hasFile('image')) {
+            $image_name = $this->storeUpload($r->file('image'), 'industry_photos');
             $update->image=$image_name;
         }
         

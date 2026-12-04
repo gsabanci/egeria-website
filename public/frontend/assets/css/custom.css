@@ -122,3 +122,91 @@
   position: absolute;
   bottom: -20px;
 } */
+
+/* ==========================================================================
+   Başlık menüsü (2026-12): 1200px ve üzeri ekranlarda (1280/1366/1440 laptoplar)
+   tam menü ve "Demo" butonu görünsün; önceden 1400px altında hamburger çıkıyor,
+   1440-1536px arasında da Demo butonu ekran dışına taşıyordu.
+   ========================================================================== */
+@media (min-width: 1200px) {
+  .c-navbar__menu {
+    display: flex !important;
+    padding-left: 1.25rem;
+  }
+  .c-hamburger,
+  .l-navbar__menu-right {
+    display: none !important;
+  }
+  .c-demo-cta {
+    display: inline-block;
+  }
+  .c-navbar .navbar-nav .c-navbar__menu-item .nav-link,
+  .c-navbar__menu-item .nav-link {
+    padding-left: 0.55rem;
+    padding-right: 0.55rem;
+    white-space: nowrap;
+  }
+  .c-navbar__menu-item .nav-link.dropdown-toggle {
+    padding-right: 1.35rem !important;
+  }
+  .c-navbar__menu-item .nav-link.dropdown-toggle:before {
+    right: 0.45rem;
+  }
+  .l-navbar__menu-item:not(:first-child) {
+    margin-left: 0.15rem;
+  }
+}
+
+@media (min-width: 1600px) {
+  .c-navbar .navbar-nav .c-navbar__menu-item .nav-link,
+  .c-navbar__menu-item .nav-link {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .c-navbar__menu-item .nav-link.dropdown-toggle {
+    padding-right: 1.9rem !important;
+  }
+  .c-navbar__menu-item .nav-link.dropdown-toggle:before {
+    right: 0.85rem;
+  }
+}
+
+/* 1200-1439px: başlık kabını tam genişliğe aç, logoları ve menü yazısını biraz küçült */
+@media (min-width: 1200px) and (max-width: 1439.98px) {
+  .c-navbar > .container {
+    max-width: 100%;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .c-navbar .l-navbar__brand {
+    width: 112px;
+  }
+  .c-navbar .l-navbar__brand--small {
+    width: 68px;
+  }
+  .c-navbar__menu {
+    padding-left: 0.5rem;
+  }
+  .c-navbar__menu-item {
+    font-size: 0.8125rem;
+  }
+  .c-navbar .navbar-nav .c-navbar__menu-item .nav-link,
+  .c-navbar__menu-item .nav-link {
+    padding-left: 0.4rem;
+    padding-right: 0.4rem;
+  }
+  .c-navbar__menu-item .nav-link.dropdown-toggle {
+    padding-right: 1.15rem !important;
+  }
+  .c-navbar__menu-item .nav-link.dropdown-toggle:before {
+    right: 0.3rem;
+  }
+}
+
+/* ---- Sayfalama (haberler vb.) ---- */
+.c-pagination { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem; margin-top: 1.5rem; }
+.c-pagination__item { min-width: 2.5rem; height: 2.5rem; padding: 0 .75rem; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #d0d5dd; border-radius: .5rem; color: #1a1e22; font-weight: 500; text-decoration: none; transition: all .15s ease-in; }
+a.c-pagination__item:hover { border-color: var(--color-primary-dark); color: var(--color-primary-dark); text-decoration: none; }
+.c-pagination__item--active { background: var(--color-primary-dark); border-color: var(--color-primary-dark); color: #fff; }
+.c-pagination__item--disabled { opacity: .4; }
+.c-pagination__gap { color: #7e8e9b; padding: 0 .25rem; }

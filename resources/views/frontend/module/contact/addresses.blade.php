@@ -20,7 +20,7 @@
                         <svg class="c-icon__svg c-icon--sm">
                             <use xlink:href="{{ asset('frontend/assets/images/sprite.svg#phone') }}"></use>
                         </svg>
-                        <a href="tel:{{ $o->phone }}">{{ $o->phone }}</a>
+                        <a href="tel:{{ $o->tel_link }}">{{ $o->formatted_phone }}</a>
                     </div>
                     @endif
                     @if ($o->email)

@@ -13,7 +13,7 @@ class LaborController extends Controller
     {
         $lang = App::getLocale();
 
-        $d['labor_detail'] = Labor::where('slug', $slug)->where('lang_code', $lang)->where('status', '1')->first();
+        $d['labor_detail'] = Labor::where('slug', $slug)->where('lang_code', $lang)->where('status', '1')->firstOrFail();
         $d['page_title'] = $d['labor_detail']->title;
         return view('frontend.page.labor_detail', $d);
     }

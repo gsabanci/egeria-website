@@ -12,11 +12,14 @@ use App\Http\Controllers\Controller;
 
 class NewsController extends Controller
 {
+    private const PER_PAGE = 12;
+
     public function home()
     {
         $lang = App::getLocale();
 
-        $d['news'] = News::where('lang_code', $lang)->orderBy('queue', 'asc')->orderBy("created_at", "DESC")->get();
+        $d['news'] = News::where('lang_code', $lang)->orderBy('queue', 'asc')->orderBy("created_at", "DESC")
+            ->paginate(self::PER_PAGE)->withQueryString();
         $d['news_categories'] = NewsCategory::get();
         $d['page_title'] = 'Haberler';
         $d["is_main"] = true;
@@ -46,9 +49,8 @@ class NewsController extends Controller
                     ->where('lang_code', $lang)
             )
             ->orderBy('queue', 'asc')
-            ->orderBy('created_at', 'DESC')->get();
-        // $d['nc_guid'] = $category->nc_guid;
-        // $d['news'] = News::where("nc_guid", $category->nc_guid)->orderBy('queue', 'asc')->orderBy("created_at", "DESC")->paginate(12);
+            ->orderBy('created_at', 'DESC')
+            ->paginate(self::PER_PAGE)->withQueryString();
         return view('frontend.page.news', $d);
     }
 
@@ -66,7 +68,7 @@ class NewsController extends Controller
 
             $d['offices'] = Office::where('is_active', '1')->orderBy('queue', 'ASC')->get();
 
-            $d['news_detail'] = News::where('lang_code', $lang)->where('slug', $slug)->first();
+            $d['news_detail'] = News::where('lang_code', $lang)->where('slug', $slug)->firstOrFail();
             $d['other_news'] = News::where('lang_code', $lang)->where('slug', '<>', $slug)->inRandomOrder()->limit(3)->get();
             $d['page_title'] = $d['news_detail']->title . ' ' . 'Detay';
             $d['shortlink_title'] = $d['news_detail']->title;
@@ -78,7 +80,7 @@ class NewsController extends Controller
             $d['staff'] = Staff::where('is_active', '1')->orderBy('queue', 'ASC')->get();
             $d['o_guid'] = null;
 
-            $d['news_detail'] = News::where('lang_code', $lang)->where('slug', $slug)->first();
+            $d['news_detail'] = News::where('lang_code', $lang)->where('slug', $slug)->firstOrFail();
             $d['other_news'] = News::where('lang_code', $lang)->where('slug', '<>', $slug)->inRandomOrder()->limit(3)->get();
             $d['page_title'] = $d['news_detail']->title . ' ' . 'Detay';
             $d['shortlink_title'] = $d['news_detail']->title;

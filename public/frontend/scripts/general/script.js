@@ -17,10 +17,6 @@ $(document).ready(function () {
     $('body').toggleClass('menu-isOpen');
   });
 
-  // mask phone
-  $('#phone').usPhoneFormat({
-    format: 'xxx-xxx-xxxx',
-  });
 
   // projects slider
   $('.c-slider--projects').owlCarousel({
@@ -157,39 +153,7 @@ $(document).ready(function () {
     }
   });
 
-  $('.phone').on('keyup ', function () {
-    var phn = $(this).val();
-    if (phn.length < 4) {
-      phn = '+90' + phn;
-    }
-    phn = phn.replace(/\D/g, '');
-    phn = phn.replace(/(\d{0})(\d)/, '$1+$2');
-    phn = phn.replace(/(\d{2})(\d)/, '$1 ($2');
-    phn = phn.replace(/(\d{3})(\d)/, '$1) $2');
-    phn = phn.replace(/(\d{5})(\d)/, '$1 $2');
-    phn = phn.replace(/(\d{3})(\d)/, '$1 $2');
-    phn = phn.replace(/(\d{3})(\d)/, '$1 $2');
-
-    /*if(phn.length == 19) {
-            phn = phn.replace(/\D/g, '');
-            phn = phn.replace(/(\d{0})(\d)/, '$1+$2');
-            phn = phn.replace(/(\d{2})(\d)/, '$1 ($2');
-            phn = phn.replace(/(\d{3})(\d)/, '$1) $2');
-            phn = phn.replace(/(\d{5})(\d)/, '$1 $2');
-            phn = phn.replace(/(\d{3})(\d)/, '$1 $2');
-            phn = phn.replace(/(\d{3})(\d)/, '$1 $2');
-        } else {
-            phn = phn.replace(/\D/g, '');
-            phn = phn.replace(/(\d{0})(\d)/, '$1+$2');
-            phn = phn.replace(/(\d{1})(\d)/, '$1 ($2');
-            phn = phn.replace(/(\d{3})(\d)/, '$1) $2');
-            phn = phn.replace(/(\d{5})(\d)/, '$1 $2');
-            phn = phn.replace(/(\d{3})(\d)/, '$1 $2');
-            phn = phn.replace(/(\d{3})(\d)/, '$1 $2');
-        }*/
-
-    $(this).val(phn);
-  });
+  // Telefon biçimlendirme: frontend/assets/js/phone-format.js (TR ve BG numaraları)
 
   // $(document).ready(function () {
   //   const modalShownKey = 'modalShown';

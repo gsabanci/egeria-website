@@ -12,7 +12,7 @@
                     </div>
                 </div>
                 <div class="c title">
-                    <h2 class="c-title__heading"> {{ optional($static_texts->get('sss-metin'))->value }}</h2>
+                    <h1 class="c-title__heading h2"> {{ optional($static_texts->get('sss-metin'))->value }}</h1>
                 </div>
             </div>
         </div>

@@ -26,6 +26,7 @@
 
     <link href="{{ asset('backend/assets/css/custom.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ asset('backend/assets/css/style.bundle.css') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('backend/assets/css/admin-overrides.css') }}?v=1" rel="stylesheet" type="text/css" />
     <!--end::Global Theme Styles-->
     @yield('css')
 </head>
@@ -230,6 +231,18 @@
         @if (Session::has('successLogin'))
             toastr.warning('{{ Auth::guard('admin')->user()->fullname }}<br>Başarıyla giriş yaptınız');
         @endif
+        // Kayıt sonrası mesajlar ve doğrulama hataları (önceden hiçbiri ekranda gösterilmiyordu)
+        @if (session('success'))
+            toastr.success(@json(session('success')));
+        @endif
+        @if (session('error'))
+            toastr.error(@json(session('error')));
+        @endif
+        @isset($errors)
+            @foreach ($errors->all() as $message)
+                toastr.error(@json($message));
+            @endforeach
+        @endisset
     </script>
     <script src="{{ asset('backend/assets/js/theme/switchTheme.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote.min.js"></script>

@@ -95,5 +95,4 @@
         </div>
     </div>
 </div>
-<!-- Modal -->
-@include('frontend/module/global/requestDemo')
+{{-- Demo modalı header içinde bir kez basılıyor; mobil menüdeki buton aynı #modalComponent'i açar --}}

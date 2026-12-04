@@ -41,9 +41,9 @@
                             <td>
                                 <span
                                     class="text-dark-75 font-weight-bolder d-block font-size-lg">{{ $office->title }}</span>
-                                <span class="text-muted font-weight-bold">{{ $office->city->name }}</span>
+                                <span class="text-muted font-weight-bold">{{ optional($office->city)->name }}{{ $office->country_name ? ', ' . $office->country_name : '' }}</span>
                             </td>
-                            <td>{{ $office->phone }}</td>
+                            <td>{{ $office->formatted_phone }}</td>
                             <td>{{ !is_null($office->queue) ? $office->queue : 'Belirlenmemiş' }}</td>
                             <td>
                                 @if($office->is_active == '1')
@@ -96,6 +96,11 @@
                                 </a>
                             </td>
                         </tr>
+                    @endforeach
+                </tbody>
+            </table>
+            {{-- Modallar tablonun dışında olmalı: <tbody> içindeki <form> etiketleri tarayıcıda boş kalıyor, alanlar formun dışına taşınıyordu --}}
+            @foreach ($offices as $office)
                         <div class="modal fade" id="modal_{{ $office->office_guid }}" tabindex="-1" role="dialog"
                             aria-labelledby="exampleModalLabel" aria-hidden="true">
                             <div class="modal-dialog modal-lg" role="document">
@@ -111,54 +116,30 @@
                                         @csrf
                                         <div class="modal-body">
                                             <div class="row">
-                                                <div class="form-group col-4">
-                                                    <label for="recipient-name" class="col-form-label">Ofis
-                                                        Başlığı</label>
-                                                    <input type="text" class="form-control" value="{{ $office->title }}"
-                                                        name="title">
-                                                    <input type="hidden" value="{{ $office->office_guid }}"
-                                                        name="office_guid">
-                                                </div>
-                                                <div class="form-group col-4">
-                                                    <label for="recipient-name" class="col-form-label">Adres</label>
-                                                    <textarea type="text" class="form-control"
-                                                        name="address">{{ $office->address }}</textarea>
-                                                </div>
-                                                <div class="form-group col-4">
-                                                    <label for="recipient-name" class="col-form-label">Şehir
-                                                    </label>
-                                                    <select name="city_guid" class="custom-select custom-select-lg mb-3">
-
-                                                        @foreach ($cities as $c)
-                                                            <option {{ $office->city_guid == $c->city_guid ? 'selected' : '' }}
-                                                                value="{{ $c->city_guid }}">{{ $c->name }}</option>
-                                                        @endforeach
-
-
-                                                    </select>
-                                                </div>
+                                                @include('backend.modules.office.location_fields', ['selectedCountry' => $office->country_iso, 'selectedCity' => $office->city_guid, 'nationalPhone' => $office->national_phone])
                                             </div>
                                             <div class="row">
                                                 <div class="form-group col-4">
-                                                    <label for="recipient-name" class="col-form-label">Telefon
-                                                        Numarası</label>
-                                                    <input type="text" class="form-control" value="{{ $office->phone }}"
-                                                        name="phone">
+                                                    <label class="col-form-label">Ofis Başlığı</label>
+                                                    <input type="text" class="form-control" value="{{ $office->title }}" name="title">
+                                                    <input type="hidden" value="{{ $office->office_guid }}" name="office_guid">
                                                 </div>
                                                 <div class="form-group col-4">
-                                                    <label for="recipient-name" class="col-form-label">E-Posta
-                                                        Adresi</label>
-                                                    <input type="email" class="form-control" value="{{ $office->email }}"
-                                                        name="email">
+                                                    <label class="col-form-label">Adres</label>
+                                                    <textarea class="form-control" name="address">{{ $office->address }}</textarea>
                                                 </div>
+                                                <div class="form-group col-4">
+                                                    <label class="col-form-label">E-Posta Adresi</label>
+                                                    <input type="email" class="form-control" value="{{ $office->email }}" name="email">
+                                                </div>
+                                            </div>
+                                            <div class="row">
                                                 <div class="form-group col-4">
                                                     <label for="recipient-name" class="col-form-label">Görüntülenme
                                                         Sırası</label>
                                                     <input type="text" class="form-control" value="{{ $office->queue }}"
                                                         name="queue">
                                                 </div>
-                                            </div>
-                                            <div class="row">
                                                 <div class="form-group col-4">
                                                     <label for="recipient-name" class="col-form-label">Durumu</label>
                                                     <select class="form-control" name="is_active">
@@ -203,7 +184,7 @@
                                 </div>
                             </form>
                         </div>
-                    @endforeach
+            @endforeach
                     <div class="modal fade" id="{{ $data['button']['id'] }}" tabindex="-1" role="dialog"
                         aria-labelledby="exampleModalLabel" aria-hidden="true">
                         <form action="{{ route('admin.office_add') }}" method="POST">
@@ -219,42 +200,20 @@
                                     <div class="modal-body">
                                         <div class="container">
                                             <div class="row">
-                                                <div class="form-group col-4">
-                                                    <label for="recipient-name" class="col-form-label">Ofis
-                                                        Başlığı</label>
-                                                    <input type="text" class="form-control" name="title">
-                                                </div>
-                                                <div class="form-group col-4">
-                                                    <label for="recipient-name" class="col-form-label">Adres</label>
-                                                    <textarea type="text" class="form-control"
-                                                        name="address"></textarea>
-                                                </div>
-                                                <div class="form-group col-4">
-                                                    <label for="recipient-name" class="col-form-label">Şehir</label>
-                                                    <select name="city_guid"
-                                                        class="custom-select custom-select-lg mb-3">
-                                                        <option selected>Şehir Seç</option>
-                                                        @foreach ($cities as $cc)
-                                                            <option value="{{ $c->city_guid }}">{{ $cc->name }}</option>
-                                                        @endforeach
-                                                    </select>
-                                                </div>
+                                                @include('backend.modules.office.location_fields', ['selectedCountry' => \App\Support\Countries::DEFAULT, 'selectedCity' => null, 'nationalPhone' => ''])
                                             </div>
                                             <div class="row">
                                                 <div class="form-group col-4">
-                                                    <label for="recipient-name" class="col-form-label">Telefon
-                                                        Numarası</label>
-                                                    <input type="text" class="form-control" id="phone" name="phone">
+                                                    <label class="col-form-label">Ofis Başlığı</label>
+                                                    <input type="text" class="form-control" name="title">
                                                 </div>
                                                 <div class="form-group col-4">
-                                                    <label for="recipient-name" class="col-form-label">E-Posta
-                                                        Adresi</label>
+                                                    <label class="col-form-label">Adres</label>
+                                                    <textarea class="form-control" name="address"></textarea>
+                                                </div>
+                                                <div class="form-group col-4">
+                                                    <label class="col-form-label">E-Posta Adresi</label>
                                                     <input type="email" class="form-control" name="email">
-                                                </div>
-                                                <div class="form-group col-4">
-                                                    <label for="recipient-name" class="col-form-label">Görüntüleme
-                                                        Sırası</label>
-                                                    <input type="text" class="form-control" name="queue">
                                                 </div>
                                             </div>
                                             <div class="row">
@@ -264,6 +223,11 @@
                                                         <option value="1">Aktif</option>
                                                         <option value="0">Pasif</option>
                                                     </select>
+                                                </div>
+                                                <div class="form-group col-4">
+                                                    <label for="recipient-name" class="col-form-label">Görüntüleme
+                                                        Sırası</label>
+                                                    <input type="text" class="form-control" name="queue">
                                                 </div>
                                                 <div class="form-group col-4">
                                                     <label for="lang_code" class="col-form-label">Dil</label>
@@ -285,8 +249,6 @@
                             </div>
                         </form>
                     </div>
-                </tbody>
-            </table>
         </div>
         <!--end::Table-->
     </div>
@@ -299,10 +261,6 @@
 </div>
 @section('js')
 
-    <script>
-        $('#phone').mask('+90 (000) 000 00 00');
-    </script>
-    <script src="{{ asset('frontend/scripts/general/input-mask.min.js') }}"></script>
-    <script src="{{ asset('frontend/scripts/general/jquery-input-mask-phone-number.min.js') }}"></script>
+    <script src="{{ asset('backend/assets/js/custom/office-phone.js') }}?v=3"></script>
 
 @endsection

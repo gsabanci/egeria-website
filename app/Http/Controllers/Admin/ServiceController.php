@@ -96,8 +96,7 @@ class ServiceController extends Controller
         $update->second_title_subtitle = $r->second_title_subtitle;
         $update->content_area_title = $r->content_area_title;
         if ($r->hasFile('image')) {
-            $image_name = $r->file('image')->getClientOriginalName();
-            $r->file('image')->move(storage_path('app/public/industry_photos/'), $image_name);
+            $image_name = $this->storeUpload($r->file('image'), 'industry_photos');
             $update->image = $image_name;
         }
         $update->update();

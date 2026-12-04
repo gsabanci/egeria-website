@@ -22,7 +22,7 @@
                                 </div>
                             </a>
                             <div class="c-news-card__date">
-                                {{ date('d F Y', strtotime($lib->created_at)) }}
+                                {{ \App\Support\Dates::long($lib->created_at) }}
                             </div>
                         </div>
                     </div>

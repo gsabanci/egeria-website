@@ -19,7 +19,7 @@
                         </div>
                     </div>
                     <div class="c-title">
-                        <h2 class="c-title__heading text-uppercase">{{ $lib_detail->title }}</h2>
+                        <h1 class="c-title__heading text-uppercase h2">{{ $lib_detail->title }}</h1>
                     </div>
                 </div>
             </div>
@@ -77,7 +77,7 @@
                                     </div>
                                 </a>
                                 <div class="c-news-card__date">
-                                    {{ date('d F Y', strtotime($ol->created_at)) }}
+                                    {{ \App\Support\Dates::long($ol->created_at) }}
                                 </div>
                             </div>
                         </div>

@@ -58,19 +58,30 @@ Route::get('/sozlesme/{slug}',[PolicyController::class,'policy_detail'])->name('
 
 Route::get('/is-basvuru-formu/{slug}',[CareerController::class,'detail'])->name('job_detail');
 
-Route::post('/is-basvuru-formu-gonder',[CareerController::class,'job_apply'])->name('job_apply');
+Route::post('/is-basvuru-formu-gonder',[CareerController::class,'job_apply'])->middleware('throttle:5,1')->name('job_apply');
 
 //Talep Formu
 
-Route::post('/talep-form-gonder',[ContactController::class,'send_form'])->name('send_form');
+Route::post('/talep-form-gonder',[ContactController::class,'send_form'])->middleware('throttle:5,1')->name('send_form');
 
-Route::Post('/demo-talep-form-gonder',[ContactController::class,'send_req'])->name('send_req');
+Route::post('/demo-talep-form-gonder',[ContactController::class,'send_req'])->middleware('throttle:5,1')->name('send_req');
 
 Route::post('/homepage-filter',[HomeController::class,'index'])->name('homepage_filter');
 
 //Subscription FOOTER
 
-Route::post('/subscription',[HomeController::class,'subscription'])->name('subscription');
+Route::post('/subscription',[HomeController::class,'subscription'])->middleware('throttle:5,1')->name('subscription');
+
+// Sadece yerel geliştirme: bilgisayarda olmayan yüklenmiş görselleri canlı siteden göster.
+// Yerelde var olan dosyalar her zaman önce yerelden gelir (bu rotaya hiç düşmez).
+// CV'ler kişisel veri olduğu için canlıdan çekilmez.
+if (app()->environment('local')) {
+    Route::get('storage/{path}', function (string $path) {
+        abort_if(str_starts_with($path, 'cv/') || str_contains($path, '..'), 404);
+
+        return redirect()->away(rtrim(config('app.live_site_url'), '/') . '/storage/' . $path);
+    })->where('path', '.*')->withoutMiddleware([\App\Http\Middleware\SetLanguage::class]);
+}
 
 Route::get('{any}', function () {
     return redirect()->route('homepage');

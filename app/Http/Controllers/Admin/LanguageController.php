@@ -38,9 +38,8 @@ class LanguageController extends Controller
         $lang->code = $r->code;
         $lang->name = $r->name;
         $lang->is_active = $r->is_active ?? 1;
-        if (!is_null($r->image)) {
-            $image_name = $r->file('image')->getClientOriginalName();
-            $r->file('image')->move(storage_path('app/public/flags/'), $image_name);
+        if ($r->hasFile('image')) {
+            $image_name = $this->storeUpload($r->file('image'), 'flags');
             $lang->image = $image_name;
         }
         $lang->save();
@@ -58,9 +57,8 @@ class LanguageController extends Controller
         $lang->code = $r->code;
         $lang->name = $r->name;
         $lang->is_active = $r->is_active ?? 1;
-        if (!is_null($r->image)) {
-            $image_name = $r->file('image')->getClientOriginalName();
-            $r->file('image')->move(storage_path('app/public/flags/'), $image_name);
+        if ($r->hasFile('image')) {
+            $image_name = $this->storeUpload($r->file('image'), 'flags');
             $lang->image = $image_name;
         }
         $lang->update();

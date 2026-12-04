@@ -6,9 +6,9 @@
         <div class="row">
             <div class="col-lg-12">
                 <div class="c-title c-title--p-r-20">
-                    <h2 class="c-title__heading c-title__heading--white c-title__heading--mb-medium">
+                    <h1 class="c-title__heading c-title__heading--white c-title__heading--mb-medium h2">
                         {{ $giris_banner->text }}
-                    </h2>
+                    </h1>
                     @if (!is_null($giris_banner_subdesc->text))
                         <p class="c-title__desc u-pd-lg-r-20 u-pd-xl-r-120 mb-4 text-white">
                             {{ $giris_banner_subdesc->text }}

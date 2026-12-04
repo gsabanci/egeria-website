@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use App\Models\SystemSetting;
 use App\Http\Controllers\Controller;
+use App\Support\Phone;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -32,13 +33,21 @@ class ContactController extends Controller
     public function send_form(Request $r)
     {
         $valid = $r->validate([
-            'name' => 'required',
-            'surname' => 'required',
-            'phone' => 'required',
-            'email' => 'required',
-            'company_name' => 'required',
-            'g-recaptcha-response' => 'recaptcha',
+            'name' => 'required|string|max:100',
+            'surname' => 'required|string|max:100',
+            'phone' => ['required', 'string', 'max:30', 'regex:/^[0-9+()\s-]{7,30}$/'],
+            'email' => 'required|email|max:150',
+            'company_name' => 'required|string|max:150',
+            'msg' => 'nullable|string|max:5000',
+            // "required" olmadan bu kural, alan hiç gönderilmezse atlanıyordu
+            'g-recaptcha-response' => 'required|recaptcha',
+        ], [
+            'g-recaptcha-response.required' => 'Lütfen robot olmadığınızı doğrulayın.',
+            'g-recaptcha-response.recaptcha' => 'Robot doğrulaması başarısız oldu, lütfen tekrar deneyin.',
         ]);
+
+        // Telefonu sayfa diline göre standart biçime getir (+90 ... / +359 ...)
+        $r->merge(['phone' => Phone::format($r->phone, Phone::defaultCodeForLang(App::getLocale()))]);
 
         $array=[
             'name'=>$r->name,
@@ -56,61 +65,7 @@ class ContactController extends Controller
         } catch (\Throwable $th) {
             //throw $th;
         }
-            // Webhook servisine POST isteği gönder
-            try {
-                $webhookUrl = config('app.webhook_url');
-                $webhookAuth = config('app.webhook_auth');
-                $customerId = config('app.webhook_customer_id');
-                $personId = config('app.webhook_person_id');
-
-                Log::info('Webhook config check', [
-                    'webhook_url' => $webhookUrl ? 'SET' : 'NOT SET',
-                    'webhook_auth' => $webhookAuth ? 'SET' : 'NOT SET',
-                    'customer_id' => $customerId ? 'SET' : 'NOT SET',
-                    'person_id' => $personId ? 'SET' : 'NOT SET'
-                ]);
-
-                if ($webhookUrl && $webhookAuth && $customerId && $personId) {
-                    $notifyText = "egeria.com.tr İletişim Formu \n Ad Soyad: {$r->name} {$r->surname}\nE-posta: {$r->email}\nTelefon: {$r->phone}\nŞirket: {$r->company_name}\nNotlar: {$r->msg}";
-
-                    Log::info('Sending webhook request', [
-                        'url' => $webhookUrl,
-                        'notify_text' => $notifyText
-                    ]);
-
-                    $response = Http::withHeaders([
-                        'Authorization' => 'Basic ' . $webhookAuth,
-                        'Content-Type' => 'application/json',
-                        'User-Agent' => 'Laravel-Webhook/1.0'
-                    ])->post($webhookUrl, [
-                        'NotifyText' => $notifyText,
-                    ]);
-
-                    Log::info('Webhook response', [
-                        'status' => $response->status(),
-                        'body' => $response->body()
-                    ]);
-
-                    if (!$response->successful()) {
-                        Log::warning('Webhook request failed', [
-                            'status' => $response->status(),
-                            'body' => $response->body()
-                        ]);
-                    }
-                } else {
-                    Log::warning('Webhook configuration incomplete', [
-                        'webhook_url' => $webhookUrl ? 'SET' : 'NOT SET',
-                        'webhook_auth' => $webhookAuth ? 'SET' : 'NOT SET',
-                        'customer_id' => $customerId ? 'SET' : 'NOT SET',
-                        'person_id' => $personId ? 'SET' : 'NOT SET'
-                    ]);
-                }
-            } catch (\Throwable $th) {
-                // Webhook hatası uygulamayı durdurmaz
-                Log::error('Webhook error: ' . $th->getMessage(), [
-                    'trace' => $th->getTraceAsString()
-                ]);
-            }
+        $this->sendWebhook("egeria.com.tr İletişim Formu \n Ad Soyad: {$r->name} {$r->surname}\nE-posta: {$r->email}\nTelefon: {$r->phone}\nŞirket: {$r->company_name}\nNotlar: {$r->msg}");
 
         return redirect()->back()->with('success','İletişim talebiniz başarıyla alınmıştır.');
     }
@@ -119,11 +74,11 @@ class ContactController extends Controller
     {
 
         $validator = Validator::make($r->all(), [
-            'name' => 'required',
-            'surname' => 'required',
-            'phone' => 'required',
-            'email' => 'required|email',
-            'msg' => 'required',
+            'name' => 'required|string|max:100',
+            'surname' => 'required|string|max:100',
+            'phone' => ['required', 'string', 'max:30', 'regex:/^[0-9+()\s-]{7,30}$/'],
+            'email' => 'required|email|max:150',
+            'msg' => 'required|string|max:5000',
         ]);
 
         if ($validator->fails()) {
@@ -131,6 +86,9 @@ class ContactController extends Controller
             $d['msg'] = "Lütfen tüm alanları eksiksiz doldurunuz ve geçerli bilgiler girdiğinizden emin olunuz.";
             return response()->json($d, 200);
         } else {
+
+            // Telefonu sayfa diline göre standart biçime getir (+90 ... / +359 ...)
+            $r->merge(['phone' => Phone::format($r->phone, Phone::defaultCodeForLang(App::getLocale()))]);
             $m=new DemoReq();
             $m->req_guid=Str::uuid();
             $m->name=$r->name;
@@ -156,65 +114,50 @@ class ContactController extends Controller
                 //throw $th;
             }
 
-            // Webhook servisine POST isteği gönder
-            try {
-                $webhookUrl = config('app.webhook_url');
-                $webhookAuth = config('app.webhook_auth');
-                $customerId = config('app.webhook_customer_id');
-                $personId = config('app.webhook_person_id');
-
-                Log::info('Webhook config check', [
-                    'webhook_url' => $webhookUrl ? 'SET' : 'NOT SET',
-                    'webhook_auth' => $webhookAuth ? 'SET' : 'NOT SET',
-                    'customer_id' => $customerId ? 'SET' : 'NOT SET',
-                    'person_id' => $personId ? 'SET' : 'NOT SET'
-                ]);
-
-                if ($webhookUrl && $webhookAuth && $customerId && $personId) {
-                    $notifyText = "egeria.com.tr Demo Talebi \n Ad Soyad: {$r->name} {$r->surname}\nE-posta: {$r->email}\nTelefon: {$r->phone}\nŞirket: EGERIA\nNotlar: {$r->msg}";
-
-                    Log::info('Sending webhook request', [
-                        'url' => $webhookUrl,
-                        'notify_text' => $notifyText
-                    ]);
-
-                    $response = Http::withHeaders([
-                        'Authorization' => 'Basic ' . $webhookAuth,
-                        'Content-Type' => 'application/json',
-                        'User-Agent' => 'Laravel-Webhook/1.0'
-                    ])->post($webhookUrl, [
-                        'NotifyText' => $notifyText,
-                    ]);
-
-                    Log::info('Webhook response', [
-                        'status' => $response->status(),
-                        'body' => $response->body()
-                    ]);
-
-                    if (!$response->successful()) {
-                        Log::warning('Webhook request failed', [
-                            'status' => $response->status(),
-                            'body' => $response->body()
-                        ]);
-                    }
-                } else {
-                    Log::warning('Webhook configuration incomplete', [
-                        'webhook_url' => $webhookUrl ? 'SET' : 'NOT SET',
-                        'webhook_auth' => $webhookAuth ? 'SET' : 'NOT SET',
-                        'customer_id' => $customerId ? 'SET' : 'NOT SET',
-                        'person_id' => $personId ? 'SET' : 'NOT SET'
-                    ]);
-                }
-            } catch (\Throwable $th) {
-                // Webhook hatası uygulamayı durdurmaz
-                Log::error('Webhook error: ' . $th->getMessage(), [
-                    'trace' => $th->getTraceAsString()
-                ]);
-            }
+            $this->sendWebhook("egeria.com.tr Demo Talebi \n Ad Soyad: {$r->name} {$r->surname}\nE-posta: {$r->email}\nTelefon: {$r->phone}\nŞirket: EGERIA\nNotlar: {$r->msg}");
     
             $d['result'] = 200;
             $d['msg'] = 'Demo talebiniz başarıyla alınmıştır.';
             return response()->json($d, 200);
+        }
+    }
+
+    /**
+     * Form bildirimini webhook servisine gönderir.
+     * Kişisel veriler (ad, e-posta, telefon, mesaj) log dosyasına yazılmaz.
+     */
+    private function sendWebhook(string $notifyText): void
+    {
+        $webhookUrl = config('app.webhook_url');
+        $webhookAuth = config('app.webhook_auth');
+        $customerId = config('app.webhook_customer_id');
+        $personId = config('app.webhook_person_id');
+
+        if (!($webhookUrl && $webhookAuth && $customerId && $personId)) {
+            Log::warning('Webhook configuration incomplete', [
+                'webhook_url' => $webhookUrl ? 'SET' : 'NOT SET',
+                'webhook_auth' => $webhookAuth ? 'SET' : 'NOT SET',
+                'customer_id' => $customerId ? 'SET' : 'NOT SET',
+                'person_id' => $personId ? 'SET' : 'NOT SET',
+            ]);
+            return;
+        }
+
+        try {
+            $response = Http::timeout(10)->withHeaders([
+                'Authorization' => 'Basic ' . $webhookAuth,
+                'Content-Type' => 'application/json',
+                'User-Agent' => 'Laravel-Webhook/1.0',
+            ])->post($webhookUrl, [
+                'NotifyText' => $notifyText,
+            ]);
+
+            if (!$response->successful()) {
+                Log::warning('Webhook request failed', ['status' => $response->status()]);
+            }
+        } catch (\Throwable $th) {
+            // Webhook hatası uygulamayı durdurmaz
+            Log::error('Webhook error: ' . $th->getMessage());
         }
     }
 }

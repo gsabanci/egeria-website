@@ -8,6 +8,11 @@ use Illuminate\Http\Request;
 
 class ThemeController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('adminauth:admin');
+    }
+
     public function themeColorChange(Request $r)
     {
         $theme = Theme::where('id', 1)->first();

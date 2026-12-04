@@ -61,6 +61,11 @@ class HomeController extends Controller
 
     public function subscription(Request $r)
     {
+        $validator = \Validator::make($r->all(), ['email' => 'required|email|max:150']);
+        if ($validator->fails()) {
+            return redirect()->back()->with('error', 'Lütfen geçerli bir e-posta adresi giriniz.');
+        }
+
         $check = Subscription::where("email", $r->email)->first();
         if (!is_null($check)) {
             return redirect()->back()->with('error', 'Girmiş olduğunuz e-posta adresi e-bülten listesinde mevcuttur.');

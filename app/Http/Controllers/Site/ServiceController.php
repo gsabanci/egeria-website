@@ -23,7 +23,7 @@ class ServiceController extends Controller
             }
             $d['offices'] = Office::where('is_active', '1')->orderBy('queue', 'ASC')->get();
             $d['service_detail'] = Service::where('slug', $slug)->where('lang_code', $lang)
-                ->where('is_active', '1')->with('content')->first();
+                ->where('is_active', '1')->with('content')->firstOrFail();
             $d['page_title'] = $d['service_detail']->name;
             $d['shortlink_title'] = $d['service_detail']->first_title;
             $d['shortlink_subtitle'] = $d['service_detail']->fist_title_subtitle;
@@ -34,7 +34,7 @@ class ServiceController extends Controller
             $d['staff'] = Staff::where('is_active', '1')->orderBy('queue', 'ASC')->get();
             $d['o_guid'] = null;
             $d['service_detail'] = Service::where('slug', $slug)->where('lang_code', $lang)
-                ->where('is_active', '1')->with('content')->first();
+                ->where('is_active', '1')->with('content')->firstOrFail();
             $d['page_title'] = $d['service_detail']->name;
             $d['shortlink_title'] = $d['service_detail']->first_title;
             $d['shortlink_subtitle'] = $d['service_detail']->fist_title_subtitle;

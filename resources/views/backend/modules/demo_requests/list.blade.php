@@ -166,10 +166,5 @@
 </div>
 @section('js')
 
-<script>
-  $('#phone').mask('+90 (000) 000 00 00');
-</script>
-<script src="{{ asset('frontend/scripts/general/input-mask.min.js') }}"></script>
-<script src="{{ asset('frontend/scripts/general/jquery-input-mask-phone-number.min.js') }}"></script>
 
 @endsection

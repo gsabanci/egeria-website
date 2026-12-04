@@ -32,7 +32,7 @@ use App\Http\Controllers\Admin\StaticTextController;
 //Auth işlemleri Tema Değiştir
 Route::get('/logout', [AuthController::class, 'logout'])->name('admin.logout');
 Route::get('/login', [AuthController::class, 'login'])->name('admin.login');
-Route::post('/doLogin', [AuthController::class, 'do_login'])->name('admin.do_login');
+Route::post('/doLogin', [AuthController::class, 'do_login'])->middleware('throttle:5,1')->name('admin.do_login');
 Route::post('/themeColorChange', [ThemeController::class, 'themeColorChange'])->name('admin.themeColorChange');
 
 Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');

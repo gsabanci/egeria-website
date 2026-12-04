@@ -12,8 +12,8 @@
                     </div>
                 </div>
                 <div class="c title">
-                    <h2 class="c-title__heading">
-                        {{ isset($libs_cat_title) ? $libs_cat_title : $kutuphane_detay_baslik->text }}</h2>
+                    <h1 class="c-title__heading h2">
+                        {{ isset($libs_cat_title) ? $libs_cat_title : $kutuphane_detay_baslik->text }}</h1>
                     <p class="c-title__desc">{{ $kutuphane_detay_alt_baslik->text }}</p>
                 </div>
             </div>

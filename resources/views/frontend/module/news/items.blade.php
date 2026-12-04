@@ -28,12 +28,13 @@
                             </div>
                         </a>
                         <div class="c-news-card__date">
-                            {{ date('d F Y',strtotime($n->created_at)) }}
+                            {{ \App\Support\Dates::long($n->created_at) }}
                         </div>
                     </div>
                 </div>
             </div>
             @endforeach
         </div>
+        @include('frontend.module.global.pagination', ['paginator' => $news])
     </div>
 </section>

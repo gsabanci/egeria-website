@@ -94,6 +94,12 @@ return [
     'webhook_person_id' => env('WEBHOOK_PERSON_ID', null),
 
     /*
+    | Yerel geliştirmede, bilgisayarda bulunmayan yüklenmiş görseller
+    | (storage/...) bu adresteki canlı siteden gösterilir. Sadece APP_ENV=local iken çalışır.
+    */
+    'live_site_url' => env('LIVE_SITE_URL', 'https://egeria.com.tr'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------

@@ -26,13 +26,13 @@
 			<div class="row u-mg-b-15 u-mg-lg-b-0">
 				<div class="col-lg-7 offset-lg-1 u-mg-b-15 u-mg-md-b-0">
 					<div class="c title">
-						<h2 class="c-title__heading">{{ $news_detail->title }}</h2>
+						<h1 class="c-title__heading h2">{{ $news_detail->title }}</h1>
 					</div>
 				</div>
 				<div class="col-lg-3 col-md-6">
 					<div class="c-blog__date">
 						<p>{{ optional($static_texts->get('yayinlanma-tarihi'))->value }}</p>
-						<p>{{ date('d F Y',strtotime($news_detail->created_at)) }}</p>
+						<p>{{ \App\Support\Dates::long($news_detail->created_at) }}</p>
 					</div>
 				</div>
 			</div>
@@ -111,7 +111,7 @@
 								</div>
 							</a>
 							<div class="c-news-card__date">
-								{{ date('d F Y',strtotime($on->created_at)) }}
+								{{ \App\Support\Dates::long($on->created_at) }}
 							</div>
 						</div>
 					</div>

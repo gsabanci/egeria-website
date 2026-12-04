@@ -1,50 +1,3 @@
-@php
-    $raw = optional($static_texts->get('gizlilik-metni'))->value ?? '';
-    $usedSlugs = [];
-
-    $rendered = preg_replace_callback('/\[\[([a-z0-9\-]+)\]\]/i', function ($m) use ($policies, &$usedSlugs) {
-        $slug = $m[1];
-        $p = $policies instanceof \Illuminate\Support\Collection ? $policies->get($slug) : ($policies[$slug] ?? null);
-        if (!$p)
-            return e($slug);
-        $usedSlugs[] = $slug;
-        $title = e($p->title ?? $slug);
-        return '<span style="cursor: pointer; text-decoration: underline" role="button" tabindex="0" data-toggle="modal" data-target="#' .  $slug . '-modal">' . $title . '</span>';
-    }, $raw);
-
-    $usedSlugs = array_values(array_unique($usedSlugs));
-@endphp
-@foreach ($usedSlugs as $slug)
-    @php
-        $p = $policies instanceof \Illuminate\Support\Collection ? $policies->get($slug) : ($policies[$slug] ?? null);
-    @endphp
-    @if ($p)
-        <div class="modal fade" id="{{ $slug }}-modal" tabindex="-1" role="dialog" aria-labelledby="{{ $slug }}-label"
-            aria-hidden="true">
-            <div class="modal-dialog modal-lg modal-dialog-scrollable" style="display:block" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h4 id="{{ $slug }}-label" class="c-title__heading c-title__heading--medium m-2">
-                            {{ $p->title ?? ucfirst(str_replace('-', ' ', $slug)) }}
-                        </h4>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="@lang('Close')">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-                    <div class="modal-body c-modal__body m-3">
-                        <div class="policy-content-reset">
-                            {!! $p->content !!}
-                        </div>
-                    </div>
-
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">@lang('Close')</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    @endif
-@endforeach
 <div class="modal fade" id="modalComponent" tabindex="-1" role="dialog" aria-labelledby="modalComponent"
     aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-xl c-modal" role="document">
@@ -75,34 +28,34 @@
                             <div class="form-row">
                                 <div class="form-group col-md-6">
                                     <label class="c-input__label"
-                                        for="inputName">{{ optional($static_texts->get('isim'))->value }}</label>
-                                    <input type="text" class="form-control c-input" name="name" id="inputName"
+                                        for="demoInputName">{{ optional($static_texts->get('isim'))->value }}</label>
+                                    <input type="text" class="form-control c-input" name="name" id="demoInputName"
                                         @keyup="setName($event)" required>
                                 </div>
                                 <div class="form-group col-md-6">
                                     <label class="c-input__label"
-                                        for="inputLastname">{{ optional($static_texts->get('soyisim'))->value }}</label>
-                                    <input type="text" class="form-control c-input" name="surname" id="inputLastname"
+                                        for="demoInputLastname">{{ optional($static_texts->get('soyisim'))->value }}</label>
+                                    <input type="text" class="form-control c-input" name="surname" id="demoInputLastname"
                                         @keyup="setSurname($event)" required>
                                 </div>
                             </div>
                             <div class="form-group">
                                 <label class="c-input__label"
                                     for="inputPhone">{{ optional($static_texts->get('telefon'))->value }}</label>
-                                <input type="tel" class="form-control c-input phone" maxlength="19" name="phone"
+                                <input type="tel" class="form-control c-input phone" maxlength="20" name="phone"
                                     @keyup="setPhone($event)" required>
                             </div>
                             <div class="form-group">
                                 <label class="c-input__label"
-                                    for="inputEmail">{{ optional($static_texts->get('e-posta'))->value }}</label>
-                                <input type="email" class="form-control c-input" id="inputEmail" name="email"
+                                    for="demoInputEmail">{{ optional($static_texts->get('e-posta'))->value }}</label>
+                                <input type="email" class="form-control c-input" id="demoInputEmail" name="email"
                                     @keyup="setMail($event)" required>
                             </div>
 
                             <div class="form-group">
                                 <label class="c-input__label"
-                                    for="inputMsg">{{ optional($static_texts->get('mesaj'))->value }}</label>
-                                <textarea type="tel" class="form-control c-input c-input--textarea" id="inputMsg"
+                                    for="demoInputMsg">{{ optional($static_texts->get('mesaj'))->value }}</label>
+                                <textarea type="tel" class="form-control c-input c-input--textarea" id="demoInputMsg"
                                     name="msg" @keyup="setMsg($event)" required></textarea>
                             </div>
 
@@ -110,7 +63,7 @@
                                 <input type="checkbox" class="c-checkbox" onclick="checkC()" id="inputChckC"
                                     @click="setCheckbox($event)" checked required>
                                 <label class="c-input__label" for="inputChckC">
-                                    {!! $rendered !!}
+                                    {!! \App\Support\PolicyText::render(optional($static_texts->get('gizlilik-metni'))->value, $policies) !!}
                                 </label>
                             </div>
                             <div class="form-group u-mg-b-20">

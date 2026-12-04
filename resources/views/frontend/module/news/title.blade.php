@@ -21,8 +21,8 @@
                     @endif
                 </div>
                 <div class="c title">
-                    <h2 class="c-title__heading">
-                        {{ isset($news_cat_title) ? $news_cat_title : $haberler_detay_baslik->text }}</h2>
+                    <h1 class="c-title__heading h2">
+                        {{ isset($news_cat_title) ? $news_cat_title : $haberler_detay_baslik->text }}</h1>
                     <p class="c-title__desc">{{ $haberler_detay_alt_baslik->text }}</p>
                 </div>
             </div>

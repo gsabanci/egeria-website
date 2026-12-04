@@ -17,7 +17,7 @@
                 </div>
             </div>
             <div class="c title">
-                <h2 class="c-title__heading">{{ $labor_detail->title }}</h2>
+                <h1 class="c-title__heading h2">{{ $labor_detail->title }}</h1>
             </div>
             </div>
         </div>
