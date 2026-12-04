@@ -18,7 +18,7 @@ class NewsController extends Controller
     {
         $lang = App::getLocale();
 
-        $d['news'] = News::where('lang_code', $lang)->orderBy('queue', 'asc')->orderBy("created_at", "DESC")
+        $d['news'] = News::published()->where('lang_code', $lang)->orderBy('queue', 'asc')->orderBy("created_at", "DESC")
             ->paginate(self::PER_PAGE)->withQueryString();
         $d['news_categories'] = NewsCategory::get();
         $d['page_title'] = 'Haberler';
@@ -41,7 +41,7 @@ class NewsController extends Controller
         $d["is_main"] = false;
         $d['news_cat_title'] = $category->name;
         $d['news_categories'] = NewsCategory::get();
-        $d['news'] = News::where('lang_code', $lang)
+        $d['news'] = News::published()->where('lang_code', $lang)
             ->whereIn(
                 'nc_guid',
                 NewsCategory::select('nc_guid')
@@ -68,8 +68,8 @@ class NewsController extends Controller
 
             $d['offices'] = Office::where('is_active', '1')->orderBy('queue', 'ASC')->get();
 
-            $d['news_detail'] = News::where('lang_code', $lang)->where('slug', $slug)->firstOrFail();
-            $d['other_news'] = News::where('lang_code', $lang)->where('slug', '<>', $slug)->inRandomOrder()->limit(3)->get();
+            $d['news_detail'] = News::published()->where('lang_code', $lang)->where('slug', $slug)->firstOrFail();
+            $d['other_news'] = News::published()->where('lang_code', $lang)->where('slug', '<>', $slug)->inRandomOrder()->limit(3)->get();
             $d['page_title'] = $d['news_detail']->title . ' ' . 'Detay';
             $d['shortlink_title'] = $d['news_detail']->title;
             $d['shortlink_subtitle'] = $d['news_detail']->short_desc;
@@ -80,8 +80,8 @@ class NewsController extends Controller
             $d['staff'] = Staff::where('is_active', '1')->orderBy('queue', 'ASC')->get();
             $d['o_guid'] = null;
 
-            $d['news_detail'] = News::where('lang_code', $lang)->where('slug', $slug)->firstOrFail();
-            $d['other_news'] = News::where('lang_code', $lang)->where('slug', '<>', $slug)->inRandomOrder()->limit(3)->get();
+            $d['news_detail'] = News::published()->where('lang_code', $lang)->where('slug', $slug)->firstOrFail();
+            $d['other_news'] = News::published()->where('lang_code', $lang)->where('slug', '<>', $slug)->inRandomOrder()->limit(3)->get();
             $d['page_title'] = $d['news_detail']->title . ' ' . 'Detay';
             $d['shortlink_title'] = $d['news_detail']->title;
             $d['shortlink_subtitle'] = $d['news_detail']->short_desc;

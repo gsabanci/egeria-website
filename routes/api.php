@@ -1,19 +1,16 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\Api\NewsApiController;
 use Illuminate\Support\Facades\Route;
 
 /*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| is assigned the "api" middleware group. Enjoy building your API!
-|
+| API rotaları ("api" middleware grubu, /api öneki).
+| Haber API'si: marketing agent her gün haber gönderir. Ayrıntılar: docs/news-api.md
 */
 
-Route::middleware('auth:api')->get('/user', function (Request $request) {
-    return $request->user();
-});
+Route::prefix('v1/news')
+    ->middleware(['news.token', 'throttle:30,1'])
+    ->group(function () {
+        Route::get('categories', [NewsApiController::class, 'categories']);
+        Route::post('/', [NewsApiController::class, 'store']);
+    });
