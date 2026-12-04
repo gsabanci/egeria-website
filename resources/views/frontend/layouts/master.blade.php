@@ -35,6 +35,17 @@
     <link href="{{ asset('frontend/assets/css/slick-theme.css') }}" rel="stylesheet" />
     <link href="{{ asset('frontend/assets/css/index.css') }}" rel="stylesheet" />
     <link href="{{ asset('frontend/assets/css/custom.css') }}" rel="stylesheet" />
+    <link href="{{ asset('frontend/assets/css/motion.css') }}?v=3" rel="stylesheet" />
+    <script>
+        // Kaydırınca beliren öğeler ilk boyamada gizli başlasın (titreme olmasın).
+        // motion.js yüklenemezse 2.5 sn sonra her şey normal görünür.
+        document.documentElement.classList.add('js-motion');
+        setTimeout(function () {
+            if (!document.documentElement.classList.contains('motion-ready')) {
+                document.documentElement.classList.remove('js-motion');
+            }
+        }, 2500);
+    </script>
     <link href="{{ asset('frontend/assets/css/cookie-consent.css') }}" rel="stylesheet">
     <link href="{{ asset('frontend/assets/css/select2.min.css') }}" rel="stylesheet" />
     <!-- <link rel="stylesheet" type="text/css" href="http://kenwheeler.github.io/slick/slick/slick-theme.css"/> -->
@@ -87,6 +98,7 @@
     <script src="{{ asset('frontend/scripts/select2/select2.full.js') }}"></script>
     <script src="{{ asset('frontend/scripts/general/script.js') }}"></script>
     <script src="{{ asset('frontend/assets/js/phone-format.js') }}?v=2"></script>
+    <script src="{{ asset('frontend/assets/js/motion.js') }}?v=1"></script>
     <script src="{{ asset('frontend/scripts/general/vue.min.js') }}"></script>
     <script src="{{ asset('frontend/scripts/general/axios.js') }}"></script>
     <script src="{{ asset('frontend/vue/reqdemo.js') }}"></script>

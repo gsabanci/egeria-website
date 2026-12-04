@@ -3,7 +3,7 @@
     <div class="container">
         <div class="row u-mg-b-30 u-mg-lg-b-0">
             <div class="col-md-12 col-lg-7">
-                <div class="c-title">
+                <div class="c-title" data-reveal>
                     <h3 class="c-title__heading c-title__heading c-title__heading--dark">
                         {{$alt_baslik->text}}
                     </h3>
@@ -11,7 +11,7 @@
             </div>
 
         </div>
-        <div class="row">
+        <div class="row" data-reveal data-reveal-delay="0.1">
             <div class="col-1 d-none d-sm-flex align-items-center justify-content-end">
                 <div class="c-slider--services__prevBtn">
                     <img src="{{ asset('frontend/assets/images/slider-prev.svg') }}" alt="">

@@ -3,7 +3,7 @@
     <div class="container">
         <div class="row u-mg-b-50">
             <div class="col-12 col-sm-7 col-lg-5 col-xl-4">
-                <div class="c-title">
+                <div class="c-title" data-reveal>
                     <h3 class="c-title__heading c-title__heading--medium">
                         {{ $haberler_baslik->text }}
                     </h3>
@@ -15,7 +15,7 @@
         </div>
         <div class="row">
             @foreach ($news as $n)
-            <div class="col-12 col-md-6 col-xl-4 u-mg-b-15 u-mg-sm-b-30">
+            <div data-reveal data-reveal-delay="{{ number_format(($loop->index % 3) * 0.1, 1) }}" class="col-12 col-md-6 col-xl-4 u-mg-b-15 u-mg-sm-b-30">
                 <div class="c-news-card">
                     <div class="c-news-card__head">
                         @if ($n->coverimage==null)

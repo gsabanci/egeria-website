@@ -3,14 +3,11 @@
     <div class="container">
         <div class="row d-flex align-items-stretch">
 
-            <div class="col-12 col-lg-6 p-0 d-flex" style="
-          background-image: url('{{ asset('/storage/setting_images/' . $aboutus->image) }}');
-          background-size: cover;
-          background-position: center;
-          border-radius: 0.4rem;
-        ">
+            <div class="col-12 col-lg-6 p-0 d-flex c-about__media" data-reveal="left" style="border-radius: 0.4rem;">
+                <div class="c-about__media-inner"
+                    style="background-image: url('{{ asset('/storage/setting_images/' . $aboutus->image) }}');"></div>
             </div>
-            <div class="col-12 col-lg-6 d-flex flex-column">
+            <div class="col-12 col-lg-6 d-flex flex-column" data-reveal="right" data-reveal-delay="0.1">
                 <div class="flex-fill u-pd-t-30 pl-lg-2">
                     <h3 class="c-title__heading">{{ $aboutus->title }}</h3>
                     <p class="c-title__desc u-pd-lg-r-20 u-pd-xl-r-120">
@@ -43,7 +40,7 @@
             <div class="col-md-12 u-pd-t-40">
                 <div class="row">
                     @foreach ($aboutus_cards as $ac)
-                        <div class="col-lg-3 col-md-6 u-mg-t-40">
+                        <div class="col-lg-3 col-md-6 u-mg-t-40" data-reveal data-reveal-delay="{{ number_format(($loop->index % 4) * 0.1, 1) }}">
                             <div class="c-iconCard__item">
                                 <div class="c-iconCard__svg">
                                     <svg class="c-icon__svg c-icon--xl">

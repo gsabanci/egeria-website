@@ -1,0 +1,482 @@
+/*
+ * Egeria — hareket ve canlılık katmanı
+ * Kaydırınca beliren bölümler, hareketli giriş (hero) bölümü, sayaçlar, kayan referans şeridi,
+ * kart efektleri. "Hareketi azalt" tercihi olan kullanıcılarda tüm animasyonlar kapanır.
+ * Davranış: public/frontend/assets/js/motion.js
+ */
+
+:root {
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
+    --brand-purple: var(--color-purple, #8316b6);
+    --brand-blue: var(--color-primary-dark, #0776c0);
+    --brand-green: var(--color-green, #33ff94);
+    --brand-dark: #1a1e22;
+}
+
+/* ------------------------------------------------------------------ */
+/* Kaydırınca belirme (JS yoksa içerik normal görünür)                 */
+/* ------------------------------------------------------------------ */
+.js-motion [data-reveal] {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity .8s var(--ease-out), transform .8s var(--ease-out);
+    transition-delay: var(--reveal-delay, 0s);
+    will-change: opacity, transform;
+}
+.js-motion [data-reveal="fade"]  { transform: none; }
+.js-motion [data-reveal="left"]  { transform: translateX(-40px); }
+.js-motion [data-reveal="right"] { transform: translateX(40px); }
+.js-motion [data-reveal="zoom"]  { transform: scale(.94); }
+ /* dar ekranda yandan kayma yatay kaydırma çubuğu açmasın */
+@media (max-width: 991.98px) {
+    .js-motion [data-reveal="left"],
+    .js-motion [data-reveal="right"] { transform: translateY(28px); }
+}
+.js-motion [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+}
+
+/* ------------------------------------------------------------------ */
+/* Menü: kaydırınca buzlu cam; ana sayfada en üstte şeffaf             */
+/* ------------------------------------------------------------------ */
+.l-navbar {
+    transition: background-color .35s ease, box-shadow .35s ease, backdrop-filter .35s ease;
+}
+body.is-scrolled .l-navbar {
+    background-color: rgba(26, 30, 34, .86);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: 0 6px 18px -12px rgba(0, 0, 0, .35);
+}
+body.has-hero:not(.is-scrolled) .l-navbar {
+    background-color: transparent;
+    box-shadow: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Giriş (hero) bölümü                                                 */
+/* ------------------------------------------------------------------ */
+.c-section--jumbotron.c-hero {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    min-height: 88vh;
+    min-height: 88svh;
+    margin-top: calc(-1 * var(--body-offset, 61px));
+    padding: calc(var(--body-offset, 61px) + 110px) 0 150px;
+    background-image: url(../images/hero-bg.webp);
+    background-color: var(--brand-dark);
+}
+
+/* Yavaşça akan marka renkleri */
+.c-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(115deg,
+        rgba(20, 22, 28, .94) 0%,
+        rgba(20, 22, 28, .78) 30%,
+        rgba(68, 0, 100, .62) 62%,
+        rgba(7, 118, 192, .48) 100%);
+    background-size: 220% 220%;
+    animation: heroGradient 16s ease-in-out infinite alternate;
+}
+@keyframes heroGradient {
+    0%   { background-position: 0% 40%; }
+    100% { background-position: 100% 60%; }
+}
+
+/* Süzülen ışık lekeleri */
+.c-hero__glow {
+    position: absolute;
+    z-index: 0;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: .5;
+    pointer-events: none;
+    animation: heroFloat 18s ease-in-out infinite alternate;
+}
+.c-hero__glow--1 { width: 540px; height: 540px; top: -160px; right: -120px; background: var(--brand-purple); }
+.c-hero__glow--2 { width: 440px; height: 440px; bottom: -180px; left: -120px; background: var(--brand-blue); animation-duration: 23s; }
+@keyframes heroFloat {
+    0%   { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(-70px, 50px) scale(1.18); }
+}
+
+.c-hero > .container {
+    position: relative;
+    z-index: 1;
+}
+
+.c-hero__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    margin-bottom: 1.6rem;
+    padding: .45rem 1rem;
+    border: 1px solid rgba(255, 255, 255, .22);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .06);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    font-family: EuclidCircularAMedium, sans-serif;
+    font-size: .78rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+.c-hero__eyebrow::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--brand-green);
+    animation: pulseDot 2.2s infinite;
+}
+@keyframes pulseDot {
+    0%   { box-shadow: 0 0 0 0 rgba(51, 255, 148, .65); }
+    70%  { box-shadow: 0 0 0 10px rgba(51, 255, 148, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(51, 255, 148, 0); }
+}
+
+/* index.css'teki .h2 kuralı !important olduğu için daha belirgin seçici gerekiyor */
+.c-hero .c-title__heading.c-hero__title {
+    font-size: clamp(1.75rem, 4.1vw, 3.6rem) !important;
+    line-height: 1.12;
+    letter-spacing: -.015em;
+    margin-bottom: 0;
+    max-width: 16em;
+}
+
+/* Başlık kelime kelime belirir (kelimeler motion.js ile sarılır) */
+.c-hero__word {
+    display: inline-block;
+}
+.js-motion .c-hero__word {
+    opacity: 0;
+    transform: translateY(.55em);
+    filter: blur(8px);
+    animation: wordIn .9s var(--ease-out) forwards;
+    animation-delay: calc(var(--i, 0) * 55ms + 120ms);
+}
+@keyframes wordIn {
+    to { opacity: 1; transform: none; filter: blur(0); }
+}
+
+.c-hero__desc {
+    max-width: 44rem;
+    margin: 1.6rem 0 2.4rem;
+    color: rgba(255, 255, 255, .86);
+    font-family: EuclidCircularARegular, sans-serif !important;
+    font-size: 1.125rem;
+    line-height: 1.65;
+}
+
+.c-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+.c-hero__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+    padding: 1rem 1.7rem;
+    border-radius: 999px;
+    font-family: EuclidCircularAMedium, sans-serif !important;
+    font-weight: 500;
+    font-size: 1rem;
+    line-height: 1;
+    text-decoration: none !important;
+    cursor: pointer;
+    transition: transform .3s var(--ease-out), box-shadow .3s ease, background-color .3s ease, border-color .3s ease;
+}
+.c-hero__btn svg {
+    width: 18px;
+    height: 18px;
+    transition: transform .3s var(--ease-out);
+}
+.c-hero__btn:hover svg { transform: translateX(4px); }
+.c-hero__btn--primary {
+    background: var(--brand-green);
+    color: #08140d !important;
+    box-shadow: 0 12px 32px -12px rgba(51, 255, 148, .65);
+}
+.c-hero__btn--primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 42px -14px rgba(51, 255, 148, .8);
+}
+.c-hero__btn--ghost {
+    border: 1px solid rgba(255, 255, 255, .35);
+    background: rgba(255, 255, 255, .06);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    color: #fff !important;
+}
+.c-hero__btn--ghost:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, .65);
+    background: rgba(255, 255, 255, .14);
+}
+.c-hero__btn:focus-visible {
+    outline: 3px solid var(--brand-green);
+    outline-offset: 3px;
+}
+
+/* Aşağı kaydır göstergesi */
+.c-hero__scroll {
+    position: absolute;
+    left: 50%;
+    bottom: 96px;
+    z-index: 1;
+    width: 26px;
+    height: 42px;
+    margin-left: -13px;
+    border: 2px solid rgba(255, 255, 255, .45);
+    border-radius: 14px;
+    transition: border-color .3s;
+}
+.c-hero__scroll:hover { border-color: #fff; }
+.c-hero__scroll span {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 4px;
+    height: 8px;
+    margin-left: -2px;
+    border-radius: 2px;
+    background: #fff;
+    animation: scrollDot 1.8s ease-in-out infinite;
+}
+@keyframes scrollDot {
+    0%   { opacity: 0; transform: translateY(0); }
+    30%  { opacity: 1; }
+    100% { opacity: 0; transform: translateY(14px); }
+}
+
+@media (max-width: 991.98px) {
+    .c-section--jumbotron.c-hero {
+        min-height: 0;
+        padding: calc(var(--body-offset, 61px) + 80px) 0 120px;
+    }
+    .c-hero__scroll { display: none; }
+    .c-hero__desc { font-size: 1rem; }
+}
+@media (max-width: 767.98px) {
+    .c-section--jumbotron.c-hero { background-image: url(../images/hero-bg-mobile.webp); }
+    .c-hero__glow--1 { width: 320px; height: 320px; }
+    .c-hero__glow--2 { width: 280px; height: 280px; }
+    .c-hero__btn { padding: .9rem 1.3rem; font-size: .95rem; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Sayaç şeridi (hero'nun altına taşar)                                */
+/* ------------------------------------------------------------------ */
+.c-stats {
+    position: relative;
+    z-index: 5;
+    margin-top: -72px;
+}
+.c-stats__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--stat-cols, 4), 1fr);
+    overflow: hidden;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 30px 60px -30px rgba(26, 30, 34, .35), 0 0 0 1px rgba(26, 30, 34, .05);
+}
+.c-stats__item {
+    position: relative;
+    padding: 2.1rem 1.25rem;
+    text-align: center;
+}
+.c-stats__item + .c-stats__item::before {
+    content: "";
+    position: absolute;
+    top: 26%;
+    bottom: 26%;
+    left: 0;
+    width: 1px;
+    background: #e4e7ec;
+}
+.c-stats__value {
+    font-family: EuclidCircularAMedium, sans-serif;
+    font-size: clamp(2rem, 3.3vw, 2.9rem);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    background: linear-gradient(120deg, var(--brand-purple), var(--brand-blue));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.c-stats__label {
+    margin-top: .6rem;
+    color: #475467;
+    font-family: EuclidCircularARegular, sans-serif !important;
+    font-size: .95rem;
+}
+@media (max-width: 767.98px) {
+    .c-stats { margin-top: -48px; }
+    .c-stats__grid { grid-template-columns: repeat(2, 1fr); }
+    .c-stats__item { padding: 1.5rem 1rem; }
+    .c-stats__item:nth-child(3)::before { display: none; }
+    .c-stats__item:nth-child(n+3) { border-top: 1px solid #e4e7ec; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Hakkımızda kartları                                                 */
+/* ------------------------------------------------------------------ */
+.c-iconCard__item {
+    height: 100%;
+    padding: 1.25rem;
+    border-radius: 16px;
+    transition: transform .4s var(--ease-out), box-shadow .4s ease, background-color .4s ease;
+}
+.c-iconCard__item:hover {
+    transform: translateY(-6px);
+    background: #fff;
+    box-shadow: 0 22px 44px -24px rgba(131, 22, 182, .35), 0 0 0 1px rgba(131, 22, 182, .08);
+}
+.c-iconCard__svg { transition: transform .5s var(--ease-out); }
+.c-iconCard__item:hover .c-iconCard__svg { transform: translateY(-3px) rotate(-6deg) scale(1.08); }
+
+.c-about__media {
+    overflow: hidden;
+}
+.c-about__media-inner {
+    width: 100%;
+    min-height: 100%;
+    border-radius: .4rem;
+    background-size: cover;
+    background-position: center;
+    transition: transform 1.2s var(--ease-out);
+}
+.c-about__media:hover .c-about__media-inner { transform: scale(1.04); }
+@media (max-width: 991.98px) {
+    .c-about__media { min-height: 280px; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Kayan referans şeridi                                               */
+/* ------------------------------------------------------------------ */
+.c-logos .c-marquee {
+    position: relative;
+    overflow: hidden;
+    padding: .5rem 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.c-marquee__track {
+    display: flex;
+    width: max-content;
+    animation: marquee var(--marquee-duration, 120s) linear infinite;
+}
+.c-marquee:hover .c-marquee__track,
+.c-marquee:focus-within .c-marquee__track { animation-play-state: paused; }
+@keyframes marquee {
+    to { transform: translateX(-50%); }
+}
+.c-marquee__item {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 200px;
+    height: 110px;
+    margin-right: 24px;
+    padding: 8px 14px;
+    border-radius: 14px;
+    background: #fff;
+    transition: transform .35s var(--ease-out), box-shadow .35s ease;
+}
+.c-marquee__item img {
+    width: 100%;
+    height: 94px;
+    object-fit: contain;
+    filter: grayscale(1);
+    opacity: .85;
+    transition: filter .35s ease, opacity .35s ease;
+}
+.c-marquee__item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px -16px rgba(51, 255, 148, .55);
+}
+.c-marquee__item:hover img {
+    filter: none;
+    opacity: 1;
+}
+
+/* ------------------------------------------------------------------ */
+/* Sektör kartları                                                     */
+/* ------------------------------------------------------------------ */
+.c-service-card {
+    transition: transform .45s var(--ease-out), box-shadow .45s ease;
+}
+.c-service-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 26px 50px -26px rgba(131, 22, 182, .45);
+}
+.c-service-card__head img {
+    transition: transform .7s var(--ease-out);
+}
+.c-service-card:hover .c-service-card__head img {
+    transform: translateY(-4px) scale(1.08) rotate(-4deg);
+}
+
+/* ------------------------------------------------------------------ */
+/* Haber ve ofis kartları                                              */
+/* ------------------------------------------------------------------ */
+.c-news-card {
+    height: 100%;
+    transition: transform .45s var(--ease-out), box-shadow .45s ease;
+}
+.c-news-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 26px 50px -28px rgba(26, 30, 34, .45);
+}
+.c-news-card__head {
+    overflow: hidden;
+}
+.c-news-card__head img {
+    transition: transform .9s var(--ease-out);
+}
+.c-news-card:hover .c-news-card__head img {
+    transform: scale(1.06);
+}
+.c-news-card__title {
+    transition: color .3s ease;
+}
+.c-news-card:hover .c-news-card__title {
+    color: var(--brand-purple);
+}
+
+/* ------------------------------------------------------------------ */
+/* Hareketi azalt                                                      */
+/* ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+    .js-motion [data-reveal],
+    .js-motion .c-hero__word {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+        animation: none !important;
+        transition: none !important;
+    }
+    .c-hero::before,
+    .c-hero__glow,
+    .c-hero__eyebrow::before,
+    .c-hero__scroll span,
+    .c-marquee__track {
+        animation: none !important;
+    }
+    .c-logos .c-marquee { overflow-x: auto; }
+    .c-iconCard__item:hover,
+    .c-service-card:hover,
+    .c-news-card:hover,
+    .c-marquee__item:hover { transform: none; }
+}
