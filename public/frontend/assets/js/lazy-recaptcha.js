@@ -17,7 +17,9 @@
   function renderNow(el) {
     if (!el || el.getAttribute('data-rendered') === '1') return;
     el.setAttribute('data-rendered', '1');
-    window.grecaptcha.render(el, { sitekey: siteKey, theme: 'light' });
+    // Koyu zeminli formlar data-theme="dark" ile koyu kutucuk kullanır
+    var id = window.grecaptcha.render(el, { sitekey: siteKey, theme: el.getAttribute('data-theme') === 'dark' ? 'dark' : 'light' });
+    el.setAttribute('data-widget-id', id); // formlar yanıtı/sıfırlamayı bu kimlikle yapar
   }
 
   function ensure(el) {

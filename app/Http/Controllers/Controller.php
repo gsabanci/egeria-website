@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Foundation\Bus\DispatchesJobs;
 use Illuminate\Foundation\Validation\ValidatesRequests;
+use App\Models\StaticText;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\App;
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Support\Str;
 
@@ -18,6 +20,16 @@ class Controller extends BaseController
 
     /** Doküman yüklemelerinde izin verilen uzantılar */
     protected const DOCUMENT_EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'];
+
+    /**
+     * Ziyaretçiye gösterilen form mesajlarını sayfa diline göre getirir (Admin > Statik Metinler).
+     * Metin bulunamazsa verilen Türkçe yedek metin kullanılır.
+     */
+    protected function localText(string $key, string $fallback): string
+    {
+        $v = StaticText::where('key', $key)->where('lang_code', App::getLocale())->value('value');
+        return trim(strip_tags((string) $v)) ?: $fallback;
+    }
 
     /**
      * Yüklenen dosyayı storage/app/public/{$folder} altına benzersiz bir isimle kaydeder

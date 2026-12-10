@@ -7,11 +7,30 @@
 
 <div class="card card-custom">
   <!--begin::Header-->
-  <div class="card-header border-0 py-5">
+  <div class="card-header border-0 py-5 flex-wrap">
     <h3 class="card-title align-items-start flex-column">
       <span class="card-label font-weight-bolder text-dark">Statik Metinler</span>
-      <span class="text-muted mt-3 font-weight-bold font-size-sm">Aşağıda statik metinleri görebilirsiniz.</span>
+      <span class="text-muted mt-3 font-weight-bold font-size-sm">
+        Sitedeki sabit yazılar. Her dil ayrı kayıttır; aynı anahtarın tüm dillerini görmek için anahtarı aratın
+        (ör. <a href="{{ route('admin.static_texts', ['q' => 'kariyer-']) }}">kariyer-</a>).
+      </span>
     </h3>
+    <div class="card-toolbar">
+      <form method="GET" action="{{ route('admin.static_texts') }}" class="d-flex flex-wrap align-items-center">
+        <input type="search" name="q" value="{{ request('q') }}" class="form-control form-control-sm mr-2 mb-2"
+          style="width: 240px" placeholder="Anahtar, tanım veya metin ara">
+        <select name="lang" class="form-control form-control-sm mr-2 mb-2" style="width: 110px" onchange="this.form.submit()">
+          <option value="">Tüm diller</option>
+          @foreach ($languages as $lang)
+            <option value="{{ $lang->code }}" {{ request('lang') === $lang->code ? 'selected' : '' }}>{{ strtoupper($lang->code) }}</option>
+          @endforeach
+        </select>
+        <button type="submit" class="btn btn-sm btn-primary mr-2 mb-2">Ara</button>
+        @if (request('q') || request('lang'))
+          <a href="{{ route('admin.static_texts') }}" class="btn btn-sm btn-light mb-2">Temizle</a>
+        @endif
+      </form>
+    </div>
   </div>
   <!--end::Header-->
   <!-- Body -->
@@ -29,6 +48,9 @@
           </tr>
         </thead>
         <tbody>
+          @if ($static_texts->isEmpty())
+            <tr><td colspan="6" class="text-center text-muted py-10">Aramanıza uygun metin bulunamadı.</td></tr>
+          @endif
           @foreach($static_texts as $text)
             <tr>
               <td>#{{ $text->id }}</td>

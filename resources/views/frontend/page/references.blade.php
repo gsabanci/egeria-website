@@ -2,9 +2,24 @@
 @section('title', $page_title)
 
 @section('content')
-@include('frontend.module.global.title')
-	
-    @include('frontend.module.reference.logos')
+    <section class="c-page-hero c-hero c-ref-hero">
+        <div class="c-hero__glow c-hero__glow--1" aria-hidden="true"></div>
+        <div class="c-hero__glow c-hero__glow--2" aria-hidden="true"></div>
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-9">
+                    <nav class="c-breadcrumb" aria-label="breadcrumb" data-reveal="fade">
+                        <div class="c-breadcrumb__item"><a href="/">Egeria</a> <span>/</span></div>
+                        <div class="c-breadcrumb__item c-breadcrumb__item--last">{{ $page_title }}</div>
+                    </nav>
+                    <h1 class="c-page-hero__title" data-split>{{ $title ?: $page_title }}</h1>
+                    @if ($subtitle)
+                        <p class="c-hero__desc c-page-hero__desc" data-reveal data-reveal-delay="0.45">{{ $subtitle }}</p>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </section>
 
-	@include('frontend.module.reference.services')
+    @include('frontend.module.reference.logos')
 @endsection

@@ -6,6 +6,7 @@ use DB;
 use Str;
 use Mail;
 use App\Models\News;
+use App\Models\NewsCategory;
 use App\Models\Staff;
 use App\Models\JobFaq;
 use App\Models\Office;
@@ -33,7 +34,8 @@ class HomeController extends Controller
             } else {
                 $d['staff'] = Staff::where('is_active', '1')->orderBy('queue', 'ASC')->get();
             }
-            $d['news'] = News::published()->where('lang_code', $lang)->orderBy('queue', 'asc')->orderBy('created_at', 'DESC')->paginate(12);
+            $d['news'] = News::published()->where('lang_code', $lang)->orderBy('queue', 'asc')->orderBy('created_at', 'DESC')->limit(9)->get();
+            $d['news_categories'] = NewsCategory::where('lang_code', $lang)->where('slug', '<>', 'tum-haberler')->get()->keyBy('nc_guid');
             $d['offices'] = Office::with('city')->where('lang_code', $lang)->where('is_active', 1)->orderBy('queue', 'asc')->get();
             $d['aboutus_cards'] = AboutusCard::where('lang_code', $lang)->get();
             $d['languages'] = Language::where('is_active', 1)->get();
@@ -42,7 +44,8 @@ class HomeController extends Controller
             $d['o_guid'] = null;
             $d['references'] = Reference::orderBy('queue', 'ASC')->where('is_active', '1')->get();
             $d['staff'] = Staff::where('is_active', '1')->orderBy('queue', 'ASC')->get();
-            $d['news'] = News::published()->where('lang_code', $lang)->orderBy('queue', 'asc')->orderBy('created_at', 'DESC')->paginate(12);
+            $d['news'] = News::published()->where('lang_code', $lang)->orderBy('queue', 'asc')->orderBy('created_at', 'DESC')->limit(9)->get();
+            $d['news_categories'] = NewsCategory::where('lang_code', $lang)->where('slug', '<>', 'tum-haberler')->get()->keyBy('nc_guid');
             $d['offices'] = Office::with('city')->where('lang_code', $lang)->where('is_active', 1)->orderBy('queue', 'asc')->get();
             $d['aboutus_cards'] = AboutusCard::where('lang_code', $lang)->get();
             $d['languages'] = Language::where('is_active', 1)->get();
@@ -55,7 +58,9 @@ class HomeController extends Controller
         $lang = App::getLocale();
         
         $d['faq'] = JobFaq::where('lang_code', $lang)->get();
-        $d['page_title'] = 'Sık Sorulan Sorular';
+        $d['faq'] = $d['faq']->sortBy('queue')->values();
+        $title = \App\Models\StaticText::where('key', 'sss-metin')->where('lang_code', $lang)->value('value');
+        $d['page_title'] = trim(strip_tags((string) $title)) ?: 'Sık Sorulan Sorular';
         return view('frontend.page.faqs', $d);
     }
 
@@ -63,12 +68,12 @@ class HomeController extends Controller
     {
         $validator = \Validator::make($r->all(), ['email' => 'required|email|max:150']);
         if ($validator->fails()) {
-            return redirect()->back()->with('error', 'Lütfen geçerli bir e-posta adresi giriniz.');
+            return redirect()->back()->with('error', $this->localText('demo-hata-eposta', 'Lütfen geçerli bir e-posta adresi giriniz.'));
         }
 
         $check = Subscription::where("email", $r->email)->first();
         if (!is_null($check)) {
-            return redirect()->back()->with('error', 'Girmiş olduğunuz e-posta adresi e-bülten listesinde mevcuttur.');
+            return redirect()->back()->with('error', $this->localText('bulten-kayitli', 'Girmiş olduğunuz e-posta adresi e-bülten listesinde mevcuttur.'));
         }
 
         $subscription = new Subscription();
@@ -84,6 +89,6 @@ class HomeController extends Controller
             //throw $th;
         }
 
-        return redirect()->back()->with('success', 'Abonelik işleminiz başarıyla gerçekleşti.');
+        return redirect()->back()->with('success', $this->localText('bulten-basarili', 'Abonelik işleminiz başarıyla gerçekleşti.'));
     }
 }

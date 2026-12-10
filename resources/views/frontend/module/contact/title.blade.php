@@ -1,20 +1,21 @@
-<!-- title -->
-<section class="c-section">
+@php
+    $contactTitle = optional($static_texts->get('bize-ulasin'))->value ?: $page_title;
+    $contactSub = trim(strip_tags((string) optional($static_texts->get('iletisim-alt-baslik'))->value));
+@endphp
+<section class="c-page-hero c-hero c-contact-hero">
+    <div class="c-hero__glow c-hero__glow--1" aria-hidden="true"></div>
+    <div class="c-hero__glow c-hero__glow--2" aria-hidden="true"></div>
     <div class="container">
         <div class="row">
-            <div class="col-lg-10 offset-lg-1 col-md-12 offset-md-0">
-            <div class="c-breadcrumb">
-                    <div class="c-breadcrumb__item">
-                        <a href="/">Egeria</a> <span>/</span>
-                    </div>  
-                    <div class="c-breadcrumb__item">
-                        {{ optional($static_texts->get('bize-ulasin'))->value }}
-                    </div>  
-                   
-                </div>
-                <div class="c-title">
-                    <h1 class="c-title__heading h2">{{ optional($static_texts->get('bize-ulasin'))->value }}</h1>
-                </div>
+            <div class="col-lg-9">
+                <nav class="c-breadcrumb" aria-label="breadcrumb" data-reveal="fade">
+                    <div class="c-breadcrumb__item"><a href="/">Egeria</a> <span>/</span></div>
+                    <div class="c-breadcrumb__item c-breadcrumb__item--last">{{ $contactTitle }}</div>
+                </nav>
+                <h1 class="c-page-hero__title" data-split>{{ $contactTitle }}</h1>
+                @if ($contactSub !== '')
+                    <p class="c-hero__desc c-page-hero__desc" data-reveal data-reveal-delay="0.45">{{ $contactSub }}</p>
+                @endif
             </div>
         </div>
     </div>

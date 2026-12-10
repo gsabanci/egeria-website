@@ -4,95 +4,66 @@
 @section('content')
     @include('frontend.module.corporate.title')
 
-    <!-- main content -->
-    <section class="c-section c-section--sm">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-12">
+    @if ($show_stats)
+        @include('frontend.module.homepage.stats')
+    @endif
 
-                    <div class="c-giant-card">
-                        <div class="row align-items-center">
-
-                            <div class="{{ !empty($corporate_detail->image) ? 'col-lg-7' : 'col-lg-12' }} mb-4 mb-lg-0">
-                                <div class="c-giant-card__content">
-                                    {!! $corporate_detail->content !!}
-                                </div>
-
-                                @if(!empty($corporate_detail->docname))
-                                    <div class="row mt-3">
-                                        <div class="col-lg-5 col-sm-7 col-12">
-                                            <a href="{{ asset('storage/corporate/file/' . $corporate_detail->docname) }}"
-                                                download class="c-button c-button--primary c-button--sm-w c-button--sm">
-                                                {{ strip_tags(optional($static_texts->get('dokumani-indir-metni'))->value ?? 'Dokümanı İndir') }}
-                                            </a>
-                                        </div>
-                                    </div>
-                                @endif
-                            </div>
-
-                            @if(!empty($corporate_detail->image))
-                                <div class="col-lg-5">
-                                    <div class="h-100 d-flex align-items-center justify-content-center">
-                                        <img class="img-fluid"
-                                            src="{{ asset('storage/corporate/cover/' . $corporate_detail->image) }}"
-                                            alt="{{ $corporate_detail->title ?? 'Corporate' }}" style="border-radius:16px; box-shadow:0 18px 45px rgba(0,0,0,.10);
-                                      width:100%; max-width:520px; height:320px; object-fit:cover;">
-                                    </div>
-                                </div>
-                            @endif
-
-                        </div>
-                    </div>
-
+    {{-- Kurumsal sayfalar arasında geçiş: haberler sayfasındaki filtre çubuğuyla aynı --}}
+    @if (!$show_stats && $corporates->count() > 1)
+        <nav class="c-news-filter" aria-label="{{ optional($static_texts->get('kurumsal'))->value ?: 'Kurumsal' }}">
+            <div class="container">
+                <div class="c-news-filter__track">
+                    @foreach ($corporates as $c)
+                        @php $active = $c->slug === $corporate_detail->slug; @endphp
+                        <a href="{{ route('corporate_detail', ['slug' => $c->slug]) }}" class="c-news-filter__pill{{ $active ? ' is-active' : '' }}"
+                            @if ($active) aria-current="page" @endif>{{ $c->title }}</a>
+                    @endforeach
                 </div>
             </div>
-        </div>
-    </section>
+        </nav>
+    @endif
 
-    <!-- slider section -->
-    <section class="c-section">
+    <article class="c-corp">
         <div class="container">
-            <div class="row">
-                <div class="col-1 d-none d-sm-flex align-items-center justify-content-center">
-                    <div class="c-slider--services__prevBtn">
-                        <img src="{{ asset('frontend/assets/images/slider-prev.svg') }}" alt="">
+            <div class="c-corp__layout{{ $corporate_detail->image ? ' has-image' : '' }}">
+                <div class="c-corp__main">
+                    @if ($show_stats && $corporates->count() > 1)
+                        <nav class="c-corp__tabs" aria-label="{{ optional($static_texts->get('kurumsal'))->value ?: 'Kurumsal' }}">
+                            @foreach ($corporates as $c)
+                                @php $active = $c->slug === $corporate_detail->slug; @endphp
+                                <a href="{{ route('corporate_detail', ['slug' => $c->slug]) }}" class="c-news-filter__pill{{ $active ? ' is-active' : '' }}"
+                                    @if ($active) aria-current="page" @endif>{{ $c->title }}</a>
+                            @endforeach
+                        </nav>
+                    @endif
+
+                    <div class="c-corp__body c-article__body c-prose" data-reveal>
+                        {!! $corporate_detail->content !!}
                     </div>
+
+                    @if (!empty($corporate_detail->docname))
+                        <a class="c-career-btn c-corp__doc" href="{{ asset('storage/corporate/file/' . rawurlencode($corporate_detail->docname)) }}" target="_blank" rel="noopener" download>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+                            {{ trim(strip_tags((string) optional($static_texts->get('dokumani-indir-metni'))->value)) ?: 'Dokümanı İndir' }}
+                        </a>
+                    @endif
                 </div>
-                <div class="col-12 col-sm-10">
-                    <div class="owl-carousel owl-theme c-slider--services">
-                        @foreach ($all_industries as $i)
-                            <div class="item c-slider--services__item">
-                                <div class="c-service-card__wrapper">
-                                    <div class="c-service-card">
-                                        <div class="c-service-card__head">
-                                            <img src="{{ asset('frontend/assets/images/' . $i->icon . '.svg') }}" alt="">
-                                        </div>
-                                        <div class="c-service-card__body">
-                                            <div class="c-service-card__title">
-                                                {{ $i->name}}
-                                            </div>
-                                            <div class="c-service-card__desc">
-                                                {{$i->first_title_subtitle}}
-                                            </div>
-                                            <div class="c-service-card__link" style="position: relative;
-                                                                z-index: 99;"
-                                                href="{{ route('industry_detail', ['slug' => $i->slug]) }}">
-                                                <a class="c-button c-button--transparent"
-                                                    href="{{ route('industry_detail', ['slug' => $i->slug]) }}">{{ optional($static_texts->get('bilgi-metni'))->value }}</a>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-                <div class="col-1 d-none d-sm-flex align-items-center justify-content-center">
-                    <div class="c-slider--services__nextBtn">
-                        <img src="{{ asset('frontend/assets/images/slider-next.svg') }}" alt="">
-                    </div>
-                </div>
+
+                @if ($corporate_detail->image)
+                    <figure class="c-corp__figure" data-reveal data-reveal-delay="0.1">
+                        <img src="{{ asset('storage/corporate/cover/' . $corporate_detail->image) }}" alt="{{ $corporate_detail->title }}">
+                    </figure>
+                @endif
             </div>
         </div>
-    </section>
+    </article>
+
+    @if ($all_industries->isNotEmpty())
+        <section class="c-corp-ind">
+            <div class="container">
+                <h2 class="c-rich-heading" data-reveal>{{ optional($static_texts->get('kurumsal-sektorler-baslik'))->value ?: 'Hizmet verdiğimiz sektörler' }}</h2>
+                @include('frontend.module.global.industries')
+            </div>
+        </section>
+    @endif
 @endsection

@@ -88,7 +88,7 @@
                 </li>
                 <li class="c-mobile-menu__list-item">
                     <a href="">
-                        <img width="140px" src="{{ asset('frontend/assets/images/ifs_icon.png') }}" alt="" />
+                        <img class="c-mobile-menu__badge" src="{{ asset('frontend/assets/images/ifs-specialized-partner.png') }}" alt="IFS Specialized Partner" width="88" height="88" />
                     </a>
                 </li>
             </ul>

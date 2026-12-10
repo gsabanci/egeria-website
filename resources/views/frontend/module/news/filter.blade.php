@@ -1,32 +1,22 @@
-<!-- filter section -->
-<section class="c-section c-section--sm-top">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-10 offset-lg-1">
-                <div class="c-filter">
-                    <div class="c-filter__head">
-                        <h4 class="c-filter__title">
-                            Kategoriler
-                        </h4>
-                    </div>
-                    <div class="c-filter__buttons">
-                        <div class="owl-carousel owl-theme c-slider--filter ">
-                            <div class="item">
-                                <a href="{{ route('news') }}"
-                                    class="c-button c-button--white-bordered c-button-sm-w c-button--block ">Tüm
-                                    Haberler</a>
-                            </div>
-                            @foreach ($news_categories as $nc)
-                                <div class="item">
-                                    <a href="{{ route('news_category', ['slug' => $nc->slug]) }}"
-                                        class="c-button c-button--white-bordered c-button-sm-w c-button--block {{ !is_null($nc_guid) && $nc_guid == $nc->nc_guid ? 'is-active' : '' }}">
-                                        {{ $nc->name }}</a>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-                </div>
+{{-- Kategori filtresi: yalnızca içeriği olan kategoriler, yatayda kaydırılabilir --}}
+@if ($news_categories->isNotEmpty())
+    <nav class="c-news-filter" aria-label="{{ optional($static_texts->get('kategoriler'))->value ?: 'Kategoriler' }}">
+        <div class="container">
+            <div class="c-news-filter__track">
+                <a href="{{ route('news') }}" class="c-news-filter__pill{{ is_null($nc_guid) ? ' is-active' : '' }}"
+                    @if (is_null($nc_guid)) aria-current="page" @endif>
+                    {{ optional($static_texts->get('haber-tumu'))->value ?: 'Tümü' }}
+                    <span class="c-news-filter__count">{{ $news_total }}</span>
+                </a>
+                @foreach ($news_categories as $nc)
+                    <a href="{{ route('news_category', ['slug' => $nc->slug]) }}"
+                        class="c-news-filter__pill{{ $nc_guid === $nc->nc_guid ? ' is-active' : '' }}"
+                        @if ($nc_guid === $nc->nc_guid) aria-current="page" @endif>
+                        {{ $nc->name }}
+                        <span class="c-news-filter__count">{{ $nc->news_total }}</span>
+                    </a>
+                @endforeach
             </div>
         </div>
-    </div>
-</section>
+    </nav>
+@endif

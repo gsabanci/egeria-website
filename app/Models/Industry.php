@@ -11,6 +11,10 @@ class Industry extends Model
     use HasFactory;
     use SoftDeletes;
 
+    protected $casts = [
+        'sections' => 'array',
+    ];
+
     public function content()
     {
         return $this->hasMany(IndustryContent::class,'industry_guid','industry_guid'); 

@@ -25,8 +25,9 @@ class ContactController extends Controller
         $lang = App::getLocale();
 
         $d['offices']=Office::with('city')->where('lang_code', $lang)->where('is_active',1)->get();
-        $d['page_title'] = 'İletişim';
-        $d['shortlink_title'] = 'İletişim';
+        $title = \App\Models\StaticText::where('key', 'bize-ulasin')->where('lang_code', $lang)->value('value');
+        $d['page_title'] = trim(strip_tags((string) $title)) ?: 'İletişim';
+        $d['shortlink_title'] = $d['page_title'];
         $d['google_maps_api_key'] = config('app.google_maps_api_key');
         return view('frontend.page.contact', $d);
     }
@@ -42,8 +43,8 @@ class ContactController extends Controller
             // "required" olmadan bu kural, alan hiç gönderilmezse atlanıyordu
             'g-recaptcha-response' => 'required|recaptcha',
         ], [
-            'g-recaptcha-response.required' => 'Lütfen robot olmadığınızı doğrulayın.',
-            'g-recaptcha-response.recaptcha' => 'Robot doğrulaması başarısız oldu, lütfen tekrar deneyin.',
+            'g-recaptcha-response.required' => $this->localText('demo-hata-robot', 'Lütfen robot olmadığınızı doğrulayın.'),
+            'g-recaptcha-response.recaptcha' => $this->localText('form-hata-robot-basarisiz', 'Robot doğrulaması başarısız oldu, lütfen tekrar deneyin.'),
         ]);
 
         // Telefonu sayfa diline göre standart biçime getir (+90 ... / +359 ...)
@@ -67,7 +68,7 @@ class ContactController extends Controller
         }
         $this->sendWebhook("egeria.com.tr İletişim Formu \n Ad Soyad: {$r->name} {$r->surname}\nE-posta: {$r->email}\nTelefon: {$r->phone}\nŞirket: {$r->company_name}\nNotlar: {$r->msg}");
 
-        return redirect()->back()->with('success','İletişim talebiniz başarıyla alınmıştır.');
+        return redirect()->back()->with('success', $this->localText('iletisim-basarili', 'İletişim talebiniz başarıyla alınmıştır.'));
     }
 
     public function send_req(Request $r)
@@ -79,11 +80,15 @@ class ContactController extends Controller
             'phone' => ['required', 'string', 'max:30', 'regex:/^[0-9+()\s-]{7,30}$/'],
             'email' => 'required|email|max:150',
             'msg' => 'required|string|max:5000',
+            // Robot doğrulaması sunucuda da yapılır (önceden yalnızca tarayıcıda kontrol ediliyordu)
+            'g-recaptcha-response' => 'required|recaptcha',
         ]);
 
         if ($validator->fails()) {
             $d['result'] = 400;
-            $d['msg'] = "Lütfen tüm alanları eksiksiz doldurunuz ve geçerli bilgiler girdiğinizden emin olunuz.";
+            $captchaFailed = $validator->errors()->has('g-recaptcha-response');
+            $d['msg'] = $this->localText($captchaFailed ? 'demo-hata-robot' : 'demo-hata-alanlar',
+                $captchaFailed ? 'Lütfen “Ben robot değilim” kutusunu işaretleyin.' : 'Lütfen tüm alanları eksiksiz doldurunuz ve geçerli bilgiler girdiğinizden emin olunuz.');
             return response()->json($d, 200);
         } else {
 
@@ -117,7 +122,7 @@ class ContactController extends Controller
             $this->sendWebhook("egeria.com.tr Demo Talebi \n Ad Soyad: {$r->name} {$r->surname}\nE-posta: {$r->email}\nTelefon: {$r->phone}\nŞirket: EGERIA\nNotlar: {$r->msg}");
     
             $d['result'] = 200;
-            $d['msg'] = 'Demo talebiniz başarıyla alınmıştır.';
+            $d['msg'] = $this->localText('demo-basarili', 'Demo talebiniz başarıyla alınmıştır.');
             return response()->json($d, 200);
         }
     }

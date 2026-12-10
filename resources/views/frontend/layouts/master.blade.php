@@ -35,7 +35,7 @@
     <link href="{{ asset('frontend/assets/css/slick-theme.css') }}" rel="stylesheet" />
     <link href="{{ asset('frontend/assets/css/index.css') }}" rel="stylesheet" />
     <link href="{{ asset('frontend/assets/css/custom.css') }}" rel="stylesheet" />
-    <link href="{{ asset('frontend/assets/css/motion.css') }}?v=3" rel="stylesheet" />
+    <link href="{{ asset('frontend/assets/css/motion.css') }}?v=78" rel="stylesheet" />
     <script>
         // Kaydırınca beliren öğeler ilk boyamada gizli başlasın (titreme olmasın).
         // motion.js yüklenemezse 2.5 sn sonra her şey normal görünür.
@@ -95,19 +95,19 @@
     <script src="{{ asset('frontend/scripts/owl-carousel/owl.carousel.min.js') }}"></script>
     <script src="{{ asset('frontend/scripts/bootstrap/popper.min.js') }}"></script>
     <script src="{{ asset('frontend/scripts/bootstrap/bootstrap.min.js') }}"></script>
+    <script src="{{ asset('frontend/assets/js/policy-modals.js') }}?v=1"></script>
     <script src="{{ asset('frontend/scripts/select2/select2.full.js') }}"></script>
     <script src="{{ asset('frontend/scripts/general/script.js') }}"></script>
     <script src="{{ asset('frontend/assets/js/phone-format.js') }}?v=2"></script>
-    <script src="{{ asset('frontend/assets/js/motion.js') }}?v=1"></script>
-    <script src="{{ asset('frontend/scripts/general/vue.min.js') }}"></script>
-    <script src="{{ asset('frontend/scripts/general/axios.js') }}"></script>
-    <script src="{{ asset('frontend/vue/reqdemo.js') }}"></script>
+    <script src="{{ asset('frontend/assets/js/motion.js') }}?v=7"></script>
+    {{-- Demo talep formu (Vue/axios gerektirmez) --}}
+    <script src="{{ asset('frontend/vue/reqdemo.js') }}?v=2"></script>
     <script>
         // reCAPTCHA Site Key
         var RECAPTCHA_SITE_KEY = '{{ config("app.google_recaptcha_key") }}';
     </script>
     {{-- reCAPTCHA artık sadece bir form açıldığında / görünür olduğunda yükleniyor --}}
-    <script src="{{ asset('frontend/assets/js/lazy-recaptcha.js') }}?v=1"></script>
+    <script src="{{ asset('frontend/assets/js/lazy-recaptcha.js') }}?v=3"></script>
 
     <script>
         $('.jarallax').jarallax({

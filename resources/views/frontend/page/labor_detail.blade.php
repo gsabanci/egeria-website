@@ -1,70 +1,61 @@
 @extends('frontend.layouts.master')
 @section('title', $page_title)
 
+@php
+    // Panelde ara başlıklar düz paragraf olarak girilmiş: TR'de BÜYÜK HARFLE ("PROJE YÖNETİCİLERİ"), EN/BG'de yalnızca kalın; bunlar başlık olarak gösterilir
+    $laborHtml = preg_replace_callback('~<p\b[^>]*>(.*?)</p>~isu', function ($m) {
+        $text = trim(html_entity_decode(strip_tags($m[1]), ENT_QUOTES, 'UTF-8'), " \t\n\r\0\x0B\xC2\xA0");
+        $short = $text !== '' && mb_strlen($text) <= 60 && preg_match('/\p{L}/u', $text);
+        $boldOnly = preg_match('~^\s*<(strong|b)\b[^>]*>.*</\1>\s*$~isu', $m[1]);
+        $isHeading = $short && ($text === mb_strtoupper($text, 'UTF-8') || $boldOnly);
+        return $isHeading ? '<h3>' . e($text) . '</h3>' : $m[0];
+    }, (string) $labor_detail->content);
+@endphp
+
 @section('content')
-@include('frontend.module.labor.title')
+    @include('frontend.module.labor.title')
 
-
-
-<!-- main content -->
-<section class="c-section c-section--sm">
-	<div class="container">
-		<div class="row">
-			<div class="col-lg-12">
-				<div class="c-giant-card c-giant-card--vertical">
-					<div class="c-giant-card__content">
-						<div class="c-giant-card__content-inner">
-							{!! $labor_detail->content !!}
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-</section>
-
-<!-- slider section -->
-<section class="c-section">
-	<div class="container">
-		<div class="row">
-			<div class="col-1 d-none d-sm-flex align-items-center justify-content-center">
-                <div class="c-slider--services__prevBtn">
-                    <img src="{{ asset('frontend/assets/images/slider-prev.svg') }}" alt="">
-                </div>
-			</div>
-			<div class="col-12 col-sm-10">
-                <div class="owl-carousel owl-theme c-slider--services">
-                    @foreach ($all_industries as $i)
-                        <div class="item c-slider--services__item">
-                            <div class="c-service-card__wrapper">
-                                <div class="c-service-card">
-                                    <div class="c-service-card__head">
-                                        <img src="{{ asset('frontend/assets/images/'. $i->icon.'.svg' ) }}" alt="">
-                                    </div>
-                                    <div class="c-service-card__body">
-                                        <div class="c-service-card__title">
-                                                {{ $i->name}}
-                                        </div>
-                                        <div class="c-service-card__desc">
-                                                {{$i->first_title_subtitle}}
-                                        </div>
-                                        <div class="c-service-card__link" style="position: relative;
-                                        z-index: 99;" href="{{ route('industry_detail',['slug'=>$i->slug]) }}">
-                                                <a class="c-button c-button--transparent" href="{{ route('industry_detail',['slug'=>$i->slug]) }}">{{ optional($static_texts->get('bilgi-metni'))->value }}</a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+    @if ($labors->count() > 1)
+        <nav class="c-news-filter" aria-label="{{ optional($static_texts->get('hizmetler'))->value ?: 'Hizmetler' }}">
+            <div class="container">
+                <div class="c-news-filter__track">
+                    @foreach ($labors as $l)
+                        @php $active = $l->slug === $labor_detail->slug; @endphp
+                        <a href="{{ route('labor_detail', ['slug' => $l->slug]) }}" class="c-news-filter__pill{{ $active ? ' is-active' : '' }}"
+                            @if ($active) aria-current="page" @endif>{{ $l->title }}</a>
                     @endforeach
                 </div>
-			</div>
-			<div class="col-1 d-none d-sm-flex align-items-center justify-content-center">
-                <div class="c-slider--services__nextBtn">
-                    <img src="{{ asset('frontend/assets/images/slider-next.svg') }}" alt="">
+            </div>
+        </nav>
+    @endif
+
+    <article class="c-corp c-labor">
+        <div class="container">
+            <div class="c-corp__layout">
+                <div class="c-corp__body c-labor__body c-article__body c-prose" data-reveal>
+                    {!! $laborHtml !!}
                 </div>
-			</div>
-	    </div>
-	</div>
-</section>
+
+                <div class="c-faq__cta c-labor__cta" data-reveal>
+                    <div>
+                        <h2 class="c-faq__cta-title">{{ optional($static_texts->get('hizmet-cta-baslik'))->value ?: 'Projeniz için bizimle görüşün' }}</h2>
+                        <p class="c-faq__cta-text">{{ optional($static_texts->get('hizmet-cta-metin'))->value ?: 'İhtiyaçlarınızı dinleyelim, size en uygun yol haritasını birlikte çıkaralım.' }}</p>
+                    </div>
+                    <a class="c-career-btn" href="{{ route('contact') }}">
+                        {{ optional($static_texts->get('bize-ulasin'))->value ?: 'Bize Ulaşın' }}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    @if ($all_industries->isNotEmpty())
+        <section class="c-corp-ind">
+            <div class="container">
+                <h2 class="c-rich-heading" data-reveal>{{ optional($static_texts->get('kurumsal-sektorler-baslik'))->value ?: 'Hizmet verdiğimiz sektörler' }}</h2>
+                @include('frontend.module.global.industries')
+            </div>
+        </section>
+    @endif
 @endsection

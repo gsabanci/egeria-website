@@ -11,6 +11,10 @@ class Service extends Model
     use HasFactory;
     use SoftDeletes;
 
+    protected $casts = [
+        'sections' => 'array',
+    ];
+
 
     public function content()
     {

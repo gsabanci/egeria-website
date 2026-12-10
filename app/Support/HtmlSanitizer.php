@@ -19,7 +19,7 @@ use DOMNode;
 class HtmlSanitizer
 {
     private const ALLOWED = [
-        'p' => [], 'br' => [], 'hr' => [], 'span' => [], 'div' => [],
+        'p' => [], 'br' => [], 'hr' => [], 'span' => ['style'], 'div' => [],
         'strong' => [], 'b' => [], 'em' => [], 'i' => [], 'u' => [], 's' => [], 'sub' => [], 'sup' => [],
         'h2' => [], 'h3' => [], 'h4' => [], 'h5' => [], 'h6' => [],
         'ul' => [], 'ol' => [], 'li' => [],
@@ -38,6 +38,12 @@ class HtmlSanitizer
     ];
 
     private const RENAME = ['h1' => 'h2'];
+
+    /**
+     * <span style="color: …"> için izinli renkler (marketing agent editöründeki marka paleti).
+     * Başka hiçbir style değeri geçmez.
+     */
+    private const ALLOWED_COLORS = ['#12304d', '#347cac', '#c9731f', '#2f855a', '#c53030', '#6b7280'];
 
     public static function clean(?string $html): string
     {
@@ -129,6 +135,12 @@ class HtmlSanitizer
                 $keep = ctype_digit($value) && (int) $value > 0 && (int) $value <= 4000;
             } elseif ($keep && $name === 'target') {
                 $keep = $value === '_blank';
+            } elseif ($keep && $name === 'style') {
+                $color = self::allowedColor($value);
+                $keep = $color !== null;
+                if ($keep) {
+                    $el->setAttribute('style', 'color: ' . $color);
+                }
             }
 
             if (!$keep) {
@@ -139,6 +151,16 @@ class HtmlSanitizer
         if ($el->getAttribute('target') === '_blank') {
             $el->setAttribute('rel', 'noopener noreferrer');
         }
+    }
+
+    /** Yalnızca "color: <izinli renk>" kabul edilir; döndürülen değer normalize renktir. */
+    private static function allowedColor(string $style): ?string
+    {
+        if (!preg_match('/^\s*color\s*:\s*(#[0-9a-f]{6})\s*;?\s*$/i', $style, $m)) {
+            return null;
+        }
+        $color = strtolower($m[1]);
+        return in_array($color, self::ALLOWED_COLORS, true) ? $color : null;
     }
 
     /** javascript:, data:, vbscript: vb. şemaları engeller; boşluk/kontrol karakteriyle gizlenmiş hâlleri de yakalar */

@@ -62,6 +62,12 @@
                     </a>
                 </li>
                 <li class="menu-item" aria-haspopup="true">
+                    <a href="{{ route('admin.releases') }}" class="menu-link">
+                        <i class="menu-icon flaticon2-rocket-1"></i>
+                        <span class="menu-text">IFS Cloud Sürümleri</span>
+                    </a>
+                </li>
+                <li class="menu-item" aria-haspopup="true">
                     <a href="{{ route('admin.industries') }}" class="menu-link">
                         <i class="menu-icon flaticon2-list-2"></i>
                         <span class="menu-text">Sektörler</span>

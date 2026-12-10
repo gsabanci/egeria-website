@@ -36,7 +36,7 @@
                         <img src="{{ asset('frontend/assets/images/logo.png') }}" alt="Egeria" aria-label="Egeria">
                     </div>
                     <div>
-                        <img src="{{ asset('frontend/assets/images/ifs_icon.png') }}" alt="IFS" aria-label="IFS">
+                        <img class="c-footer__badge" src="{{ asset('frontend/assets/images/ifs-specialized-partner.png') }}" alt="IFS Specialized Partner" width="72" height="72">
                     </div>
                 </div>
 

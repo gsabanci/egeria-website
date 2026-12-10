@@ -7,7 +7,7 @@
             </a>
             <a class="navbar-brand l-navbar__brand l-navbar__brand--small" href="{{ route('homepage') }}"
                 aria-label="ifs">
-                <img class="l-navbar__icon" src="{{ asset('frontend/assets/images/ifs_icon.png') }}" alt="" />
+                <img class="l-navbar__icon l-navbar__icon--badge" src="{{ asset('frontend/assets/images/ifs-specialized-partner.png') }}" alt="IFS Specialized Partner" width="44" height="44" />
             </a>
             <div class="c-navbar__menu l-navbar__menu l-navbar__menu-links d-none d-lg-flex">
                 <ul class="navbar-nav ml-auto">
@@ -110,12 +110,15 @@
                         @endif
                         <!-- {{ $current?->name }} -->
                     </button>
-                    <div class="dropdown-menu dropdown-menu-right rounded" aria-labelledby="langDropdown">
+                    <div class="dropdown-menu dropdown-menu-right c-lang-menu" aria-labelledby="langDropdown">
                         @foreach ($languages as $lang)
-                            <a class="dropdown-item small" href="?lang={{ $lang->code }}">
-                                <img src="{{ asset('/storage/flags/' . $lang->image) }}" width="22" height="16"
-                                    class="mr-2">
-                                {{ $lang->name }}
+                            @php $isCurrent = $lang->code === App::getLocale(); @endphp
+                            <a class="dropdown-item c-lang-menu__item {{ $isCurrent ? 'is-active' : '' }}"
+                                href="?lang={{ $lang->code }}" lang="{{ $lang->code }}"
+                                @if ($isCurrent) aria-current="true" @endif>
+                                <img src="{{ asset('/storage/flags/' . $lang->image) }}" width="22" height="16" alt="">
+                                <span class="c-lang-menu__name">{{ $lang->name }}</span>
+                                <span class="c-lang-menu__code">{{ strtoupper($lang->code) }}</span>
                             </a>
                         @endforeach
                     </div>

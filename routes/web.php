@@ -13,6 +13,7 @@ use App\Http\Controllers\Site\LibraryController;
 use App\Http\Controllers\Site\ReferenceController;
 use App\Http\Controllers\Site\CorporateController;
 use App\Http\Controllers\Site\PolicyController;
+use App\Http\Controllers\Site\ReleaseController;
 
 /*
 |--------------------------------------------------------------------------
@@ -31,6 +32,10 @@ Route::any('/kurumsal/{slug}',[CorporateController::class,'corporate_detail'])->
 Route::any('/cozumler/{slug}',[ServiceController::class,'service_detail'])->name('service_detail');
 Route::any('/sektorler/{slug}',[IndustryController::class,'industry_detail'])->name('industry_detail');
 Route::get('/hizmetler/{slug}', [LaborController::class, 'labor_detail'])->name('labor_detail');
+
+// IFS Cloud sürümleri
+Route::get('/ifs-cloud-surumleri', [ReleaseController::class, 'index'])->name('releases');
+Route::get('/ifs-cloud-surumleri/{slug}', [ReleaseController::class, 'detail'])->name('release_detail');
 
 Route::get('/sss', [HomeController::class, 'faqs'])->name('faqs');
 
