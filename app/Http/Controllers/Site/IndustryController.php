@@ -25,7 +25,7 @@ class IndustryController extends Controller
             $d['offices'] = Office::where('is_active', '1')->orderBy('queue', 'ASC')->get();
 
 
-            $d['industry_detail'] = Industry::where('slug', $slug)->where('lang_code', $lang)->with('content')->first();
+            $d['industry_detail'] = Industry::where('slug', $slug)->where('lang_code', $lang)->with('content')->firstOrFail();
             $d['page_title'] = $d['industry_detail']->name;
             $d['shortlink_title'] = $d['industry_detail']->first_title;
             $d['shortlink_subtitle'] = $d['industry_detail']->first_title_subtitle;
@@ -35,7 +35,7 @@ class IndustryController extends Controller
             $d['offices'] = Office::where('is_active', '1')->orderBy('queue', 'ASC')->get();
             $d['staff'] = Staff::where('is_active', '1')->orderBy('queue', 'ASC')->get();
             $d['o_guid'] = null;
-            $d['industry_detail'] = Industry::where('slug', $slug)->where('lang_code', $lang)->with('content')->first();
+            $d['industry_detail'] = Industry::where('slug', $slug)->where('lang_code', $lang)->with('content')->firstOrFail();
             $d['page_title'] = $d['industry_detail']->name;
             $d['shortlink_title'] = $d['industry_detail']->first_title;
             $d['shortlink_subtitle'] = $d['industry_detail']->first_title_subtitle;

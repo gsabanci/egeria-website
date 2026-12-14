@@ -12,7 +12,7 @@
                     </div>
                 </div>
                 <div class="c-title">
-                    <h2 class="c-title__heading">{{ $title }}</h2>
+                    <h1 class="c-title__heading h2">{{ $title }}</h1>
                     <p class="c-title__desc">{!! $subtitle !!}</p>
                 </div>
             </div>

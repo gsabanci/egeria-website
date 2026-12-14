@@ -61,8 +61,10 @@ class SetLanguage
 
         App::setLocale($lang);
 
-        // 3) tr değilse URL'de lang zorunlu olsun
-        if ($lang !== 'tr') {
+        // 3) tr değilse URL'de lang zorunlu olsun.
+        // Yalnızca sayfa açılışlarında (GET/HEAD): form gönderimleri (POST) yönlendirilirse gönderilen veriler kaybolur
+        // ve EN/BG'de iletişim, demo, başvuru ve e-bülten formları hiç işlenmez.
+        if ($lang !== 'tr' && $request->isMethod('GET')) {
             $query = $request->query();
             $query['lang'] = $lang;
 

@@ -43,14 +43,12 @@ class CorporateController extends Controller
         $corporate->status = $r->status;
 
         if ($r->hasFile('image')) {
-            $coverimg = $r->file('image')->getClientOriginalName();
-            $r->file('image')->move(storage_path('app/public/corporate/cover/'), $coverimg);
+            $coverimg = $this->storeUpload($r->file('image'), 'corporate/cover');
             $corporate->image = $coverimg;
         }
 
         if ($r->hasFile('docname')) {
-            $docfile = $r->file('docname')->getClientOriginalName();
-            $r->file('docname')->move(storage_path('app/public/corporate/file/'), $docfile);
+            $docfile = $this->storeUpload($r->file('docname'), 'corporate/file', self::DOCUMENT_EXTENSIONS);
             $corporate->docname = $docfile;
         }
 
@@ -72,14 +70,12 @@ class CorporateController extends Controller
         $corporate->status = $r->status;
 
         if ($r->hasFile('image')) {
-            $coverimg = $r->file('image')->getClientOriginalName();
-            $r->file('image')->move(storage_path('app/public/corporate/cover/'), $coverimg);
+            $coverimg = $this->storeUpload($r->file('image'), 'corporate/cover');
             $corporate->image = $coverimg;
         }
 
         if ($r->hasFile('docname')) {
-            $docfile = $r->file('docname')->getClientOriginalName();
-            $r->file('docname')->move(storage_path('app/public/corporate/file/'), $docfile);
+            $docfile = $this->storeUpload($r->file('docname'), 'corporate/file', self::DOCUMENT_EXTENSIONS);
             $corporate->docname = $docfile;
         }
 

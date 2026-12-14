@@ -8,6 +8,16 @@
         {{ session('error') }}
     </div>
 @endif
+@if ($errors->any())
+    <div class="alert alert-danger" role="alert">
+        <strong>Kaydedilemedi:</strong>
+        <ul class="mb-0 pl-4">
+            @foreach ($errors->all() as $e)
+                <li>{{ $e }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
 <div class="card card-custom">
     <!--begin::Header-->
     <div class="card-header border-0 py-5">
@@ -36,6 +46,10 @@
                         role="tab" aria-controls="nav-home" aria-selected="true">İçerik</a>
                     <a class="nav-item nav-link" id="nav-profile-tab" data-toggle="tab" href="#nav-profile"
                         role="tab" aria-controls="nav-profile" aria-selected="false">Çözüm İçerik</a>
+                    <a class="nav-item nav-link" id="nav-sections-tab" data-toggle="tab" href="#nav-sections"
+                        role="tab" aria-controls="nav-sections" aria-selected="false">Sayfa Bölümleri</a>
+                    <a class="nav-item nav-link" id="nav-whatsnew-tab" data-toggle="tab" href="#nav-whatsnew"
+                        role="tab" aria-controls="nav-whatsnew" aria-selected="false">Yenilikler</a>
 
                 </div>
             </nav>
@@ -83,6 +97,90 @@
                             <a href="{{ url()->previous() }}" class="btn btn-secondary ml-2">Geri</a>
                         </div>
                     </form>
+                </div>
+                @php $wn = ($service->sections['whats_new'] ?? []) + ['is_active' => false, 'heading' => null, 'version' => null, 'release_label' => null, 'highlights' => [], 'title' => null, 'text' => null, 'button_text' => null, 'button_url' => null, 'image' => null]; @endphp
+                <div class="tab-pane fade" id="nav-whatsnew" role="tabpanel" aria-labelledby="nav-whatsnew-tab">
+                    <form action="{{ route('admin.service_whats_new_update') }}" method="POST" enctype="multipart/form-data">
+                        @csrf
+                        <input type="hidden" name="services_guid" value="{{ $service->services_guid }}">
+                        <p class="text-muted mt-5 mb-4">
+                            Çözüm sayfasında "Yenilikler" kartı olarak görünür (ör. yeni sürüm duyurusu).
+                            Bu kayıt <strong>{{ strtoupper($service->lang_code) }}</strong> dilindeki sayfaya aittir; diğer diller kendi kayıtlarından düzenlenir.
+                        </p>
+                        <div class="form-group">
+                            <label class="checkbox">
+                                <input type="checkbox" name="is_active" value="1" @if (old('is_active', $wn['is_active'])) checked @endif>
+                                <span></span>&nbsp;Bölüm sayfada görünsün
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>Bölüm başlığı</label>
+                            <input type="text" name="heading" class="form-control" maxlength="255"
+                                value="{{ old('heading', $wn['heading']) }}" placeholder="ör. IFS Cloud'daki Yenilikler">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-4">
+                                <label>Sürüm etiketi</label>
+                                <input type="text" name="version" class="form-control" maxlength="30"
+                                    value="{{ old('version', $wn['version']) }}" placeholder="ör. 26R2">
+                            </div>
+                            <div class="form-group col-md-8">
+                                <label>Sürüm tarihi / alt etiket</label>
+                                <input type="text" name="release_label" class="form-control" maxlength="60"
+                                    value="{{ old('release_label', $wn['release_label']) }}" placeholder="ör. Kasım 2026">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Kart başlığı</label>
+                            <input type="text" name="title" class="form-control" maxlength="255"
+                                value="{{ old('title', $wn['title']) }}" placeholder="ör. IFS Cloud 25R2 ile gelen yenilikler">
+                        </div>
+                        <div class="form-group">
+                            <label>Kart metni</label>
+                            <textarea name="text" class="form-control" rows="4" maxlength="2000">{{ old('text', $wn['text']) }}</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Öne çıkan yenilikler</label>
+                            <textarea name="highlights" class="form-control" rows="6" maxlength="3000"
+                                placeholder="Her satıra bir madde yazın (en fazla 8)">{{ old('highlights', implode("\n", (array) $wn['highlights'])) }}</textarea>
+                            <span class="form-text text-muted">Her satır kartta ayrı bir madde olarak görünür.</span>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-4">
+                                <label>Buton yazısı</label>
+                                <input type="text" name="button_text" class="form-control" maxlength="100"
+                                    value="{{ old('button_text', $wn['button_text']) }}" placeholder="ör. Daha fazla bilgi">
+                            </div>
+                            <div class="form-group col-md-8">
+                                <label>Buton bağlantısı</label>
+                                <input type="text" name="button_url" class="form-control" maxlength="500"
+                                    value="{{ old('button_url', $wn['button_url']) }}" placeholder="https://... ya da /haber-detay/...">
+                                <span class="form-text text-muted">Boş bırakılırsa buton gösterilmez.</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Görsel</label>
+                            @if ($wn['image'])
+                                <div class="mb-3">
+                                    <img src="{{ asset('storage/industry_photos/' . $wn['image']) }}" alt="" style="max-width: 280px; border-radius: 8px;">
+                                    <label class="checkbox mt-2">
+                                        <input type="checkbox" name="remove_image" value="1"><span></span>&nbsp;Görseli kaldır
+                                    </label>
+                                </div>
+                            @endif
+                            <div class="custom-file">
+                                <input type="file" class="custom-file-input" name="image" id="whatsNewImage" accept="image/jpeg,image/png,image/webp">
+                                <label class="custom-file-label" for="whatsNewImage">Görsel seçin (JPG, PNG, WebP; en fazla 5 MB)</label>
+                            </div>
+                            <span class="form-text text-muted">Görsel yoksa kartta marka renklerinde hareketli bir arka plan gösterilir.</span>
+                        </div>
+                        <div class="form-group mb-3">
+                            <button type="submit" class="btn btn-primary">Kaydet</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="tab-pane fade" id="nav-sections" role="tabpanel" aria-labelledby="nav-sections-tab">
+                    @include('backend.modules.service.sections')
                 </div>
                 <div class="tab-pane fade" id="nav-profile" role="tabpanel" aria-labelledby="nav-profile-tab">
                     <div class="tab-pane fade show active" id="nav-home" role="tabpanel"
@@ -335,6 +433,34 @@
                 minHeight: 300
             });
         })
+    </script>
+    <script>
+        // Kaydettikten sonra (ya da doğrulama hatasında) ilgili sekme açık gelsin
+        (function () {
+            var tab = @json(session('tab') ?: ($errors->has('lead') || collect($errors->keys())->contains(function ($k) { return preg_match('/^(how|capabilities|why|features)\./', $k); }) ? 'sections' : null));
+            if (tab) { $('#nav-' + tab + '-tab').tab('show'); }
+        })();
+
+        // Tekrarlanan satırlar: ekle / sil / taşı
+        document.querySelectorAll('[data-repeat]').forEach(function (box) {
+            var list = box.querySelector('[data-repeat-list]');
+            var tpl = box.querySelector('[data-repeat-tpl]');
+            var next = 1000;
+            box.querySelector('[data-rp-add]').addEventListener('click', function () {
+                list.insertAdjacentHTML('beforeend', tpl.innerHTML.replace(/__I__/g, String(next++)));
+                var first = list.lastElementChild.querySelector('input[type=text], textarea');
+                if (first) first.focus();
+            });
+            list.addEventListener('click', function (e) {
+                var btn = e.target.closest('[data-rp]');
+                if (!btn) return;
+                var row = btn.closest('.rp-row');
+                var act = btn.getAttribute('data-rp');
+                if (act === 'remove') row.remove();
+                else if (act === 'up' && row.previousElementSibling) list.insertBefore(row, row.previousElementSibling);
+                else if (act === 'down' && row.nextElementSibling) list.insertBefore(row.nextElementSibling, row);
+            });
+        });
     </script>
     <script src="{{ asset('backend/assets/js/summernote.js') }}"></script>
     <script src="{{ asset('backend/assets/js/summernote-cleaner.js') }}"></script>

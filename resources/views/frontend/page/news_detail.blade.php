@@ -1,127 +1,98 @@
 @extends('frontend.layouts.master')
 @section('title', $page_title)
 
+@php
+    $listTitle = optional($haberler_detay_baslik)->text ?: (optional($static_texts->get('haberler'))->value ?: 'Haberler');
+    $shareUrl = url()->current();
+    // kısa açıklama çoğu haberde metnin ilk cümleleriyle aynı; o durumda tekrar gösterilmez
+    $norm = function ($t) { return mb_strtolower(preg_replace('/\s+/u', ' ', trim(html_entity_decode(strip_tags((string) $t), ENT_QUOTES, 'UTF-8')))); };
+    $leadText = $norm($news_detail->short_desc);
+    $showLead = $leadText !== '' && mb_strpos($norm($news_detail->detail), mb_substr(rtrim($leadText, '.… '), 0, 60)) === false;
+    $readLabel = str_replace(':n', $read_minutes, optional($static_texts->get('haber-okuma-suresi'))->value ?: ':n dk okuma');
+@endphp
+
 @section('content')
-	<section class="c-section">
-		<div class="container">
-			<div class="row">
-				<div class="col-lg-8 col-md-6 offset-lg-1 offset-md-0 u-mg-b-30 u-mg-md-b-0">
-				<div class="c-breadcrumb">
-					<div class="c-breadcrumb__item">
-						<a href="/">Egeria</a> <span>/</span>
-					</div>  
-					<div class="c-breadcrumb__item">
-					<a href="/haberler">{{ optional($static_texts->get('haberler'))->value }}</a> <span>/</span>
-					</div>  
-					<div class="c-breadcrumb__item c-breadcrumb__item--last">
-					{{ $news_detail->title }}
-					</div>
-				</div>   
-			</div>
-		</div>
-	</section>
-	<!-- news details section -->
-	<section class="c-section">
-		<div class="container">
-			<div class="row u-mg-b-15 u-mg-lg-b-0">
-				<div class="col-lg-7 offset-lg-1 u-mg-b-15 u-mg-md-b-0">
-					<div class="c title">
-						<h2 class="c-title__heading">{{ $news_detail->title }}</h2>
-					</div>
-				</div>
-				<div class="col-lg-3 col-md-6">
-					<div class="c-blog__date">
-						<p>{{ optional($static_texts->get('yayinlanma-tarihi'))->value }}</p>
-						<p>{{ date('d F Y',strtotime($news_detail->created_at)) }}</p>
-					</div>
-				</div>
-			</div>
-			<div class="row">
-				<div class="col-12 ">
-					{{-- <div class="c-badge__wrapper">
-						<div class="c-badge">Üretim</div>
-						<div class="c-badge">Üretim</div>
-					</div> --}}
-				</div>
-			</div>
-			<div class="row">
-				<div class="col-12 col-lg-10 offset-0 offset-lg-1">
-					<div class="c-blog__content">
-						<img src="{{ asset('/storage/news_photos/'.$news_detail->image) }}" alt="{{ $news_detail->title }}" class="mb-3">
-						{!! $news_detail->detail !!}
-					</div>
-				</div>
+    <section class="c-page-hero c-hero c-article-hero">
+        <div class="c-hero__glow c-hero__glow--1" aria-hidden="true"></div>
+        <div class="c-hero__glow c-hero__glow--2" aria-hidden="true"></div>
+        <div class="container">
+            <div class="c-article__col">
+                <nav class="c-breadcrumb" aria-label="breadcrumb" data-reveal="fade">
+                    <div class="c-breadcrumb__item"><a href="/">Egeria</a> <span>/</span></div>
+                    @if ($news_category)
+                        <div class="c-breadcrumb__item"><a href="{{ route('news') }}">{{ $listTitle }}</a> <span>/</span></div>
+                        <div class="c-breadcrumb__item c-breadcrumb__item--last">
+                            <a href="{{ route('news_category', ['slug' => $news_category->slug]) }}">{{ $news_category->name }}</a>
+                        </div>
+                    @else
+                        <div class="c-breadcrumb__item c-breadcrumb__item--last"><a href="{{ route('news') }}">{{ $listTitle }}</a></div>
+                    @endif
+                </nav>
+                <h1 class="c-article-hero__title" data-reveal>{{ $news_detail->title }}</h1>
+                <div class="c-article-hero__meta" data-reveal data-reveal-delay="0.15">
+                    @if ($news_category)
+                        <a class="c-article-hero__cat" href="{{ route('news_category', ['slug' => $news_category->slug]) }}">{{ $news_category->name }}</a>
+                    @endif
+                    <time datetime="{{ optional($news_detail->created_at)->toDateString() }}">{{ \App\Support\Dates::long($news_detail->created_at) }}</time>
+                    <span class="c-article-hero__dot" aria-hidden="true"></span>
+                    <span>{{ $readLabel }}</span>
+                </div>
+            </div>
+        </div>
+    </section>
 
-			</div>
-			<!-- <div class="row u-mg-y-20">
-				<div
-					class="col-xl-6 offset-xl-6 col-lg-8 offset-lg-4 d-flex justify-content-between align-items-center">
-					<div class="c-title">
-						<div class="c-title__heading c-title__heading--no-mg">
-							<h5>Hesap yöneticilerimiz ile iletişime geçin</h5>
-						</div>
-					</div>
-					<form action="" method="POST">
-						@csrf
-						<select class="js-state-select c-select2--outline" onchange="this.form.submit()" name="office_guid" style="width: 170px;">
-							<option value="all">Tüm Ofisler</option>
-								@foreach ($offices as $o)
-								<option {{ $o_guid==$o->office_guid?'selected':'' }} value="{{ $o->office_guid }}">{{ $o->title }}
-								</option>
-								@endforeach
-						</select>
-				</form>
-				</div>
-			</div>
-			<div class="row">
-				<div class="col-12 col-lg-10 offset-0 offset-lg-1 d-flex">
-					@include('frontend.module.global.staffs')
-				</div>
-			</div> -->
-		</div>
-	</section>
+    <article class="c-article">
+        <div class="container">
+            @if ($news_detail->image)
+                <figure class="c-article__figure" data-reveal>
+                    <img src="{{ asset('/storage/news_photos/' . $news_detail->image) }}" alt="{{ $news_detail->title }}">
+                </figure>
+            @endif
 
-	<!-- news section -->
-	<section class="c-section">
-		<div class="container">
-			<div class="row">
-				@foreach ($other_news as $on)
-				<div class="col-12 col-md-6 col-xl-4 u-mg-b-15 u-mg-sm-b-30">
-					<div class="c-news-card">
-						<div class="c-news-card__head">
-							<img src="{{ asset('/storage/news_photos/'.$on->image) }}" alt="">
-						</div>
-						<div class="c-news-card__body">
-							{{-- <div class="c-badge__wrapper">
-								<div class="c-badge">Üretim</div>
-								<div class="c-badge">ERP</div>
-								<div class="c-badge">dddddddddddddd</div>
-								<div class="c-badge">asdasdasd</div>
-								<div class="c-badge">ddd</div>
-								<div class="c-badge">ERP</div>
-								<div class="c-badge">Üretim</div>
-								<div class="c-badge">ddd</div>
-							</div> --}}
-							<a class="c-news-card__content" href="{{ route('news_detail',$on->slug) }}">
-								<div class="c-news-card__title">
-									{{ $on->title }}
-								</div>
-								<div class="c-news-card__desc">
-								{{$on->short_desc}}
-								</div>
-							</a>
-							<div class="c-news-card__date">
-								{{ date('d F Y',strtotime($on->created_at)) }}
-							</div>
-						</div>
-					</div>
-				</div>
-				@endforeach
-			
+            <div class="c-article__col">
+                @if ($showLead)
+                    <p class="c-article__lead" data-reveal>{{ $news_detail->short_desc }}</p>
+                @endif
 
-			</div>
-		</div>
-	</section>
+                <div class="c-article__body c-prose">
+                    {!! $news_detail->detail !!}
+                </div>
 
-	
+                <div class="c-article__foot">
+                    <a class="c-article__back" href="{{ route('news') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
+                        {{ optional($static_texts->get('haber-tum-haberler'))->value ?: 'Tüm haberler' }}
+                    </a>
+                    <div class="c-share">
+                        <span class="c-share__label">{{ optional($static_texts->get('haber-paylas'))->value ?: 'Paylaş' }}</span>
+                        <a class="c-share__btn" href="https://www.linkedin.com/sharing/share-offsite/?url={{ urlencode($shareUrl) }}" target="_blank" rel="noopener" aria-label="LinkedIn">
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4v11H3zM9.5 9.5h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1v5.36h-4v-4.75c0-1.13-.02-2.6-1.58-2.6-1.59 0-1.83 1.24-1.83 2.52v4.83h-4z"/></svg>
+                        </a>
+                        <a class="c-share__btn" href="https://twitter.com/intent/tweet?url={{ urlencode($shareUrl) }}&text={{ urlencode($news_detail->title) }}" target="_blank" rel="noopener" aria-label="X">
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.46 21H2.39l7.17-8.2L2 3h6.33l4.37 5.77zm-1.08 16.17h1.7L7.4 4.73H5.58z"/></svg>
+                        </a>
+                        <button type="button" class="c-share__btn" data-copy-link="{{ $shareUrl }}"
+                            data-copied-label="{{ optional($static_texts->get('haber-link-kopyalandi'))->value ?: 'Kopyalandı' }}"
+                            aria-label="{{ optional($static_texts->get('haber-link-kopyala'))->value ?: 'Bağlantıyı kopyala' }}"
+                            title="{{ optional($static_texts->get('haber-link-kopyala'))->value ?: 'Bağlantıyı kopyala' }}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5" /><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5" /></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    @if ($other_news->isNotEmpty())
+        <section class="c-news-related">
+            <div class="container">
+                <h2 class="c-rich-heading" data-reveal>{{ optional($static_texts->get('haber-diger'))->value ?: 'Bunlar da ilginizi çekebilir' }}</h2>
+                <div class="c-news-grid">
+                    @foreach ($other_news as $n)
+                        @include('frontend.module.news.card', ['n' => $n, 'cats' => $categories_by_guid, 'delay' => $loop->index * 0.08])
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
 @endsection

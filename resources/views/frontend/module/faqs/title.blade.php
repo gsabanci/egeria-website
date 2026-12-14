@@ -1,19 +1,17 @@
-<!-- title -->
-<section class="c-section">
+<section class="c-page-hero c-hero c-faq-hero">
+    <div class="c-hero__glow c-hero__glow--1" aria-hidden="true"></div>
+    <div class="c-hero__glow c-hero__glow--2" aria-hidden="true"></div>
     <div class="container">
         <div class="row">
-            <div class="col-lg-11 offset-lg-1">
-            <div class="c-breadcrumb">
-                    <div class="c-breadcrumb__item">
-                        <a href="/">Egeria</a> <span>/</span>
-                    </div>  
-                    <div class="c-breadcrumb__item c-breadcrumb__item--last">
-                        {{ optional($static_texts->get('sss-metin'))->value }}
-                    </div>
-                </div>
-                <div class="c title">
-                    <h2 class="c-title__heading"> {{ optional($static_texts->get('sss-metin'))->value }}</h2>
-                </div>
+            <div class="col-lg-9">
+                <nav class="c-breadcrumb" aria-label="breadcrumb" data-reveal="fade">
+                    <div class="c-breadcrumb__item"><a href="/">Egeria</a> <span>/</span></div>
+                    <div class="c-breadcrumb__item c-breadcrumb__item--last">{{ $page_title }}</div>
+                </nav>
+                <h1 class="c-page-hero__title" data-split>{{ $page_title }}</h1>
+                @if (optional($static_texts->get('sss-alt-baslik'))->value)
+                    <p class="c-hero__desc c-page-hero__desc" data-reveal data-reveal-delay="0.45">{{ trim(strip_tags($static_texts->get('sss-alt-baslik')->value)) }}</p>
+                @endif
             </div>
         </div>
     </div>

@@ -1,33 +1,16 @@
-<!-- news section -->
-<section class="c-section">
+{{-- Doküman listesi: haberlerle aynı eşit ızgara --}}
+<section class="c-news-list c-lib-list">
     <div class="container">
-        <div class="row">
-            @foreach ($libs as $lib)
-                <div class="col-12 col-md-6 col-xl-4 u-mg-b-15 u-mg-sm-b-30">
-                    <div class="c-news-card">
-                        <div class="c-news-card__head">
-                            @if ($lib->image == null)
-                                <img src="{{ asset('/storage/news_photos/logo.png') }}" alt="{{ $lib->title }}">
-                            @else
-                                <img src="{{ asset('/storage/library/cover/' . $lib->image) }}" alt="{{ $lib->title }}">
-                            @endif
-                        </div>
-                        <div class="c-news-card__body">
-                            <a class="c-news-card__content" href="{{ route('lib_detail', $lib->slug) }}">
-                                <div class="c-news-card__title">
-                                    {{ $lib->title }}
-                                </div>
-                                <div class="c-news-card__desc">
-                                    {{ $lib->short_desc }}
-                                </div>
-                            </a>
-                            <div class="c-news-card__date">
-                                {{ date('d F Y', strtotime($lib->created_at)) }}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @endforeach
-        </div>
+        @if ($libs->isEmpty())
+            <p class="c-news-list__empty">{{ optional($static_texts->get('haber-yok'))->value ?: 'Bu kategoride henüz içerik yok.' }}</p>
+        @else
+            <div class="c-news-grid">
+                @foreach ($libs as $lib)
+                    @include('frontend.module.library.card', ['lib' => $lib, 'cats' => $categories_by_slug, 'delay' => ($loop->index % 3) * 0.08])
+                @endforeach
+            </div>
+        @endif
+
+        @include('frontend.module.global.pagination', ['paginator' => $libs])
     </div>
 </section>

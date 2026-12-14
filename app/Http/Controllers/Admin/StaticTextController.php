@@ -20,7 +20,21 @@ class StaticTextController extends Controller
     $d['page_title'] = 'Statik Metinler';
     $d['theme'] = Theme::where('id', 1)->first();
 
-    $d['static_texts'] = StaticText::orderBy('key')->orderBy('lang_code')->paginate(10);
+    // arama: anahtar, tanım veya değerde geçen metin; dil filtresi isteğe bağlı
+    $q = trim((string) request('q'));
+    $lang = request('lang');
+    $d['static_texts'] = StaticText::when($q !== '', function ($query) use ($q) {
+        $query->where(function ($w) use ($q) {
+          $w->where('key', 'like', '%' . $q . '%')
+            ->orWhere('label', 'like', '%' . $q . '%')
+            ->orWhere('value', 'like', '%' . $q . '%');
+        });
+      })
+      ->when($lang, function ($query) use ($lang) {
+        $query->where('lang_code', $lang);
+      })
+      ->orderBy('key')->orderBy('lang_code')
+      ->paginate(25)->withQueryString();
 
     $d['data'] = array(
       'button' => array(
@@ -43,7 +57,7 @@ class StaticTextController extends Controller
     $text = new StaticText();
     $text->key = $r->key;
     $text->label = $r->label;
-    $text->value = $r->value;
+    $text->value = self::cleanValue($r->value);
     $text->lang_code = $r->lang_code;
     $text->save();
 
@@ -54,15 +68,32 @@ class StaticTextController extends Controller
   { {
       $update = StaticText::where('id', $r->id)->first();
       $update->label = $r->label;
-      $update->value = $r->value;
+      $update->value = self::cleanValue($r->value);
       $update->update();
       return redirect()->back()->with('success', 'Metin başarıyla güncellendi.');
     }
   }
 
-  public function delete($id)
+  public function delete(Request $r)
   {
-    StaticText::findOrFail($id)->delete();
+    StaticText::findOrFail($r->id)->delete();
     return redirect()->back()->with('success', 'Metin silindi.');
+  }
+
+  /**
+   * Editör tek satırlık düz metni bile <p>...</p> içine alıyor; sitede bu metinler düz yazı
+   * olarak basıldığından etiketler görünüyordu. İçinde başka etiket olmayan tek paragraf açılır,
+   * bağlantı/biçim içeren metinlere dokunulmaz.
+   */
+  private static function cleanValue($value)
+  {
+    $value = trim((string) $value);
+    if ($value === '<p><br></p>') {
+      return '';
+    }
+    if (preg_match('#^<p>(.*)</p>$#s', $value, $m) && strpos($m[1], '<') === false) {
+      return trim(html_entity_decode(str_replace('&nbsp;', ' ', $m[1]), ENT_QUOTES, 'UTF-8'));
+    }
+    return $value;
   }
 }

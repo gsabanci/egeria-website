@@ -28,11 +28,12 @@ use App\Http\Controllers\Admin\LibraryController;
 use App\Http\Controllers\Admin\LibraryCategoryController;
 use App\Http\Controllers\Admin\NewsCategoryController;
 use App\Http\Controllers\Admin\StaticTextController;
+use App\Http\Controllers\Admin\ReleaseController;
 
 //Auth işlemleri Tema Değiştir
 Route::get('/logout', [AuthController::class, 'logout'])->name('admin.logout');
 Route::get('/login', [AuthController::class, 'login'])->name('admin.login');
-Route::post('/doLogin', [AuthController::class, 'do_login'])->name('admin.do_login');
+Route::post('/doLogin', [AuthController::class, 'do_login'])->middleware('throttle:5,1')->name('admin.do_login');
 Route::post('/themeColorChange', [ThemeController::class, 'themeColorChange'])->name('admin.themeColorChange');
 
 Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
@@ -59,6 +60,16 @@ Route::post('/service-delete/{service_guid}', [ServiceController::class, 'servic
 Route::get('/service-detail/{service_guid}', [ServiceController::class, 'service_detail'])->name('admin.service_detail');
 Route::post('/service-detail-update', [ServiceController::class, 'service_detail_update'])->name('admin.service_detail_update');
 Route::post('/service-content-add', [ServiceController::class, 'service_content_add'])->name('admin.service_content_add');
+Route::post('/service-whats-new-update', [ServiceController::class, 'service_whats_new_update'])->name('admin.service_whats_new_update');
+Route::post('/service-sections-update', [ServiceController::class, 'service_sections_update'])->name('admin.service_sections_update');
+
+// IFS Cloud sürümleri
+Route::get('/releases', [ReleaseController::class, 'index'])->name('admin.releases');
+Route::get('/releases/create', [ReleaseController::class, 'create'])->name('admin.release_create');
+Route::post('/releases', [ReleaseController::class, 'store'])->name('admin.release_store');
+Route::get('/releases/{guid}/edit', [ReleaseController::class, 'edit'])->name('admin.release_edit');
+Route::post('/releases/{guid}', [ReleaseController::class, 'update'])->name('admin.release_update');
+Route::post('/releases/{guid}/delete', [ReleaseController::class, 'delete'])->name('admin.release_delete');
 Route::post('/service-content-update', [ServiceController::class, 'service_content_update'])->name('admin.service_content_update');
 Route::post('/service-content-delete', [ServiceController::class, 'service_content_delete'])->name('admin.service_content_delete');
 

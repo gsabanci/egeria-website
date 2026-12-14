@@ -52,8 +52,7 @@ class ReferenceController extends Controller
      if($r->has('bad_logo')) {
        $reference->bad_logo = '1';
      }
-     $image_name=$r->file('logo')->getClientOriginalName();
-     $r->file('logo')->move(storage_path('app/public/reference_images/'),$image_name);
+     $image_name = $this->storeUpload($r->file('logo'), 'reference_images');
      $reference->logo=$image_name;
      $reference->save();
      return redirect()->back()->with('success','Referans başarıyla eklendi.');

@@ -15,7 +15,7 @@
                     </div>
                 </div>
                 <div class="c title">
-                    <h2 class="c-title__heading text-uppercase mb-0">{{ $service_detail->first_title }}</h2>
+                    <h1 class="c-title__heading text-uppercase mb-0 h2">{{ $service_detail->first_title }}</h1>
                     <p class="c-title__desc">{!! $service_detail->first_title_subtitle !!} </p>
                 </div>
             </div>

@@ -1,39 +1,16 @@
-<!-- news section -->
-<section class="c-section">
+{{-- Haber listesi: tüm haberler eşit boyutta, üçlü ızgarada --}}
+<section class="c-news-list">
     <div class="container">
-        <div class="row">
-            @foreach ($news as $n)
-            <div class="col-12 col-md-6 col-xl-4 u-mg-b-15 u-mg-sm-b-30">
-                <div class="c-news-card">
-                    <div class="c-news-card__head">
-                        @if ($n->coverimage==null)
-                        <img src="{{ asset('/storage/news_photos/logo.png') }}" alt="">
-                        @else
-                        <img src="{{ asset('/storage/news_photos/'.$n->coverimage) }}" alt="">
-                        @endif
-                    </div>
-                    <div class="c-news-card__body">
-                        {{-- <div class="c-badge__wrapper">
-                            <div class="c-badge">CRM</div>
-                            <div class="c-badge">IFS</div>
-                            <div class="c-badge">ERP</div>
-                            <div class="c-badge">Üretim</div>
-                        </div> --}}
-                        <a class="c-news-card__content" href="{{ route('news_detail',$n->slug) }}">
-                            <div class="c-news-card__title">
-                                {{ $n->title }}
-                            </div>
-                            <div class="c-news-card__desc">
-                                {{$n->short_desc}}
-                            </div>
-                        </a>
-                        <div class="c-news-card__date">
-                            {{ date('d F Y',strtotime($n->created_at)) }}
-                        </div>
-                    </div>
-                </div>
+        @if ($news->isEmpty())
+            <p class="c-news-list__empty">{{ optional($static_texts->get('haber-yok'))->value ?: 'Bu kategoride henüz içerik yok.' }}</p>
+        @else
+            <div class="c-news-grid">
+                @foreach ($news as $n)
+                    @include('frontend.module.news.card', ['n' => $n, 'cats' => $categories_by_guid, 'delay' => ($loop->index % 3) * 0.08])
+                @endforeach
             </div>
-            @endforeach
-        </div>
+        @endif
+
+        @include('frontend.module.global.pagination', ['paginator' => $news])
     </div>
 </section>

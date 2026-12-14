@@ -30,4 +30,9 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Marketing agent'ın haber gönderdiği API (/api/v1/news). Token boşsa API kapalıdır.
+    'news_api' => [
+        'token' => env('NEWS_API_TOKEN'),
+    ],
+
 ];

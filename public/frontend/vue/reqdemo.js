@@ -1,119 +1,74 @@
-var recap = new Vue({
-    el: '#recap',
-    data: {
-        name: null,
-        surname: null,
-        phone: null,
-        email: null,
-        msg: null,
-        check: true,
-        captcha:  false,
-        hasAlert: false,
-        alertType: null,
-        alertMsg: null,
-        csrf: $('meta[name="csrf-token"]').attr('content'),
-    },
-    methods: {
-        setName: function(e){
-            this.name = e.target.value
-        },
-        setSurname: function(e){
-            this.surname = e.target.value
-        },
-        setPhone: function(e){
-            this.phone = e.target.value
-        },
-        setMail: function(e){
-            this.email = e.target.value
-        },
-        setMsg: function(e){
-            this.msg = e.target.value
-        },
-        setCheckbox: function(e){
-            if(e.target.checked) {
-                this.check = true;
-            } else {
-                this.check = false;
-            }
-        },
-        setRecaptcha: function(e){
-            this.captcha = e.target.value
-        },
-        submitRequestForm: function() {
-            if(this.name == null || this.name == "" || this.name.trim() == "") {
-                this.hasAlert = true;
-                this.alertType = 'error';
-                this.alertMsg = 'Lütfen isminizi giriniz.';
-            } else if(this.surname == null || this.surname == "" || this.surname.trim() == "") {
-                this.hasAlert = true;
-                this.alertType = 'error';
-                this.alertMsg = 'Lütfen soyisminizi giriniz.';
-            } else if(this.phone == null || this.phone == "" || this.phone.trim() == "") {
-                this.hasAlert = true;
-                this.alertType = 'error';
-                this.alertMsg = 'Lütfen telefon numaranızı giriniz.';
-            } else if(this.email == null || this.email == "" || this.email.trim() == "") {
-                this.hasAlert = true;
-                this.alertType = 'error';
-                this.alertMsg = 'Lütfen e-posta adresinizi giriniz.';
-            } else if(this.msg == null || this.msg == "" || this.msg.trim() == "") {
-                this.hasAlert = true;
-                this.alertType = 'error';
-                this.alertMsg = 'Lütfen mesajınızı giriniz.';
-            } else if(!this.check) {
-                this.hasAlert = true;
-                this.alertType = 'error';
-                this.alertMsg = 'Lütfen "Gizlilik Sözleşmesi, KVKK Aydınlatma Metni, ve iletişim formu sürecine ilişkin aydınlatma metnini okuyup onayladığınızı belirtiniz"';
-            } else if(this.captcha == 'error') {
-                this.hasAlert = true;
-                this.alertType = 'error';
-                this.alertMsg = 'Lütfen "Ben robot değilim" kısmını işaretleyiniz.';
-            } else {
-                this.hasAlert = false;
-                this.alertType = null;
-                this.alertMsg = null;
+/**
+ * Demo talep formu (modal). Değerler gönderim anında alanlardan okunur
+ * (tarayıcının otomatik doldurduğu / yapıştırılan bilgiler de algılansın diye).
+ * reCAPTCHA yanıtı sunucuya gönderilir ve orada doğrulanır.
+ */
+(function ($) {
+    'use strict';
 
-                if(!this.hasAlert) {
-                    $('.demoReqButton').attr("disabled", true);
-                    var postdata = new FormData();
-                    postdata.append('_token',this.csrf);
-                    postdata.append('name', this.name);
-                    postdata.append('surname', this.surname);
-                    postdata.append('phone', this.phone);
-                    postdata.append('email', this.email);
-                    postdata.append('msg', this.msg);
-                    axios.post(window.location.origin+'/demo-talep-form-gonder', postdata).then((d) => {
-                        $('.demoReqButton').attr("disabled", false);
-                        if(d.data.result == 200) {
-                            this.hasAlert = true;
-                            this.alertType = 'success';
-                            this.alertMsg = d.data.msg;
+    var $form = $('#demoForm');
+    if (!$form.length) return;
 
-                            setTimeout(() => {
-                                this.hasAlert = false;
-                                this.alertType = null;
-                                this.alertMsg = null;
+    var $alert = $form.find('.c-demo__alert');
+    var $btn = $form.find('.demoReqButton');
 
-                                $('#modalComponent').modal("hide");
-                            }, 1200);
-                        } else {
-                            this.hasAlert = true;
-                            this.alertType = 'error';
-                            this.alertMsg = d.data.msg;
-                        }
-                    }).catch((err) => {
-                        $('.demoReqButton').attr("disabled", false);
-                        this.hasAlert = true;
-                        this.alertType = 'error';
-                        this.alertMsg = "İşlem sırasında bir sorun oluştu. Lütfen daha sonra tekrar deneyiniz.";
-                    })
-                }
-            }
-        }
-    },
-    mounted() {
-        setTimeout(() => {
-            this.captcha = $('#recapVal').val();
-        }, 400);
+    function show(type, msg) {
+        $alert.removeClass('is-error is-success').addClass(type === 'success' ? 'is-success' : 'is-error').text(msg).prop('hidden', false);
     }
-});
+    function hide() { $alert.prop('hidden', true).text(''); }
+    function val(name) { return $.trim($form.find('[name="' + name + '"]').val() || ''); }
+
+    function captchaWidget() {
+        var el = document.getElementById('demoReq');
+        return el ? el.getAttribute('data-widget-id') : null;
+    }
+    function captchaToken() {
+        var id = captchaWidget();
+        if (window.grecaptcha && id !== null) {
+            try { return window.grecaptcha.getResponse(+id); } catch (e) { /* yoksay */ }
+        }
+        return $form.find('[name="g-recaptcha-response"]').val() || '';
+    }
+    function captchaReset() {
+        var id = captchaWidget();
+        if (window.grecaptcha && id !== null) {
+            try { window.grecaptcha.reset(+id); } catch (e) { /* yoksay */ }
+        }
+    }
+
+    $form.on('submit', function (e) {
+        e.preventDefault();
+        hide();
+
+        var data = { name: val('name'), surname: val('surname'), phone: val('phone'), email: val('email'), msg: val('msg') };
+        if (!data.name || !data.surname || !data.phone || !data.email || !data.msg) return show('error', $form.data('msg-fields'));
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return show('error', $form.data('msg-email'));
+        if (!document.getElementById('inputChckC').checked) return show('error', $form.data('msg-consent'));
+
+        var token = captchaToken();
+        if (!token) return show('error', $form.data('msg-captcha'));
+
+        data._token = $('meta[name="csrf-token"]').attr('content');
+        data['g-recaptcha-response'] = token;
+
+        $btn.prop('disabled', true);
+        $.post($form.data('url'), data)
+            .done(function (res) {
+                if (res && res.result == 200) {
+                    show('success', res.msg);
+                    $form[0].reset();
+                    document.getElementById('inputChckC').checked = true;
+                    captchaReset();
+                    setTimeout(function () { hide(); $('#modalComponent').modal('hide'); }, 2200);
+                } else {
+                    show('error', (res && res.msg) || $form.data('msg-error'));
+                    captchaReset();
+                }
+            })
+            .fail(function () {
+                show('error', $form.data('msg-error'));
+                captchaReset();
+            })
+            .always(function () { $btn.prop('disabled', false); });
+    });
+})(jQuery);

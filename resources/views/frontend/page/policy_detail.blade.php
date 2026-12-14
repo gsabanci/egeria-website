@@ -11,10 +11,8 @@
                 <div class="col-lg-12">
 
                     <div class="c-giant-card">
-                        <div class="row align-items-center">
-                              <div class="c-giant-card__content">
-                                    {!! $policy_detail->content !!}
-                                </div>
+                        <div class="c-giant-card__content">
+                            {!! $policy_detail->content !!}
                         </div>
                     </div>
 

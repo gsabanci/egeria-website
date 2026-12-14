@@ -13,6 +13,7 @@ use App\Http\Controllers\Site\LibraryController;
 use App\Http\Controllers\Site\ReferenceController;
 use App\Http\Controllers\Site\CorporateController;
 use App\Http\Controllers\Site\PolicyController;
+use App\Http\Controllers\Site\ReleaseController;
 
 /*
 |--------------------------------------------------------------------------
@@ -31,6 +32,10 @@ Route::any('/kurumsal/{slug}',[CorporateController::class,'corporate_detail'])->
 Route::any('/cozumler/{slug}',[ServiceController::class,'service_detail'])->name('service_detail');
 Route::any('/sektorler/{slug}',[IndustryController::class,'industry_detail'])->name('industry_detail');
 Route::get('/hizmetler/{slug}', [LaborController::class, 'labor_detail'])->name('labor_detail');
+
+// IFS Cloud sürümleri
+Route::get('/ifs-cloud-surumleri', [ReleaseController::class, 'index'])->name('releases');
+Route::get('/ifs-cloud-surumleri/{slug}', [ReleaseController::class, 'detail'])->name('release_detail');
 
 Route::get('/sss', [HomeController::class, 'faqs'])->name('faqs');
 
@@ -58,19 +63,30 @@ Route::get('/sozlesme/{slug}',[PolicyController::class,'policy_detail'])->name('
 
 Route::get('/is-basvuru-formu/{slug}',[CareerController::class,'detail'])->name('job_detail');
 
-Route::post('/is-basvuru-formu-gonder',[CareerController::class,'job_apply'])->name('job_apply');
+Route::post('/is-basvuru-formu-gonder',[CareerController::class,'job_apply'])->middleware('throttle:5,1')->name('job_apply');
 
 //Talep Formu
 
-Route::post('/talep-form-gonder',[ContactController::class,'send_form'])->name('send_form');
+Route::post('/talep-form-gonder',[ContactController::class,'send_form'])->middleware('throttle:5,1')->name('send_form');
 
-Route::Post('/demo-talep-form-gonder',[ContactController::class,'send_req'])->name('send_req');
+Route::post('/demo-talep-form-gonder',[ContactController::class,'send_req'])->middleware('throttle:5,1')->name('send_req');
 
 Route::post('/homepage-filter',[HomeController::class,'index'])->name('homepage_filter');
 
 //Subscription FOOTER
 
-Route::post('/subscription',[HomeController::class,'subscription'])->name('subscription');
+Route::post('/subscription',[HomeController::class,'subscription'])->middleware('throttle:5,1')->name('subscription');
+
+// Sadece yerel geliştirme: bilgisayarda olmayan yüklenmiş görselleri canlı siteden göster.
+// Yerelde var olan dosyalar her zaman önce yerelden gelir (bu rotaya hiç düşmez).
+// CV'ler kişisel veri olduğu için canlıdan çekilmez.
+if (app()->environment('local')) {
+    Route::get('storage/{path}', function (string $path) {
+        abort_if(str_starts_with($path, 'cv/') || str_contains($path, '..'), 404);
+
+        return redirect()->away(rtrim(config('app.live_site_url'), '/') . '/storage/' . $path);
+    })->where('path', '.*')->withoutMiddleware([\App\Http\Middleware\SetLanguage::class]);
+}
 
 Route::get('{any}', function () {
     return redirect()->route('homepage');

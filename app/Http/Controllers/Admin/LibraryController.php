@@ -46,12 +46,10 @@ class LibraryController extends Controller
         $lib->lang_code = $r->lang_code;
         $lib->order = $r->order;
 
-        $coverimg = $r->file('image')->getClientOriginalName();
-        $r->file('image')->move(storage_path('app/public/library/cover/'), $coverimg);
+        $coverimg = $this->storeUpload($r->file('image'), 'library/cover');
         $lib->image = $coverimg;
 
-        $docfile = $r->file('docname')->getClientOriginalName();
-        $r->file('docname')->move(storage_path('app/public/library/file/'), $docfile);
+        $docfile = $this->storeUpload($r->file('docname'), 'library/file', self::DOCUMENT_EXTENSIONS);
         $lib->docname = $docfile;
 
         $lib->save();
@@ -74,14 +72,12 @@ class LibraryController extends Controller
         $lib->order = $r->order;
 
         if ($r->hasFile('image')) {
-            $coverimg = $r->file('image')->getClientOriginalName();
-            $r->file('image')->move(storage_path('app/public/library/cover/'), $coverimg);
+            $coverimg = $this->storeUpload($r->file('image'), 'library/cover');
             $lib->image = $coverimg;
         }
 
         if ($r->hasFile('docname')) {
-            $docfile = $r->file('docname')->getClientOriginalName();
-            $r->file('docname')->move(storage_path('app/public/library/file/'), $docfile);
+            $docfile = $this->storeUpload($r->file('docname'), 'library/file', self::DOCUMENT_EXTENSIONS);
             $lib->docname = $docfile;
         }
 

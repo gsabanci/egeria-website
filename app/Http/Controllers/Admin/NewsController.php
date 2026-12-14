@@ -60,14 +60,12 @@ class NewsController extends Controller
         $news->short_desc=$r->short_desc;
         $news->detail=$r->detail;
         $news->nc_guid = $r->nc_guid;
-        if (!is_null($r->image)) {
-            $image_name=$r->file('image')->getClientOriginalName();
-            $r->file('image')->move(storage_path('app/public/news_photos/'),$image_name);
+        if ($r->hasFile('image')) {
+            $image_name = $this->storeUpload($r->file('image'), 'news_photos');
             $news->image=$image_name;
         }
         if  ($r->hasFile('coverimage')) {
-            $coverimage_name=$r->file('coverimage')->getClientOriginalName();
-            $r->file('coverimage')->move(storage_path('app/public/news_photos/'),$coverimage_name);
+            $coverimage_name = $this->storeUpload($r->file('coverimage'), 'news_photos');
             $news->coverimage=$coverimage_name;
         }
         $last = News::orderBy("queue")->first();
@@ -87,14 +85,12 @@ class NewsController extends Controller
         $update->short_desc=$r->short_desc;
         $update->nc_guid = $r->nc_guid;
         $update->detail=$r->detail;
-        if (!is_null($r->image)) {
-            $image_name=$r->file('image')->getClientOriginalName();
-            $r->file('image')->move(storage_path('app/public/news_photos/'),$image_name);
+        if ($r->hasFile('image')) {
+            $image_name = $this->storeUpload($r->file('image'), 'news_photos');
             $update->image=$image_name;
         }
-        if (!is_null($r->coverimage)) {
-            $coverimage_name=$r->file('coverimage')->getClientOriginalName();
-            $r->file('coverimage')->move(storage_path('app/public/news_photos/'),$coverimage_name);
+        if ($r->hasFile('coverimage')) {
+            $coverimage_name = $this->storeUpload($r->file('coverimage'), 'news_photos');
             $update->coverimage=$coverimage_name;
         }
         $update->queue = $r->queue;

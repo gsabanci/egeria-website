@@ -56,9 +56,8 @@ class SettingController extends Controller
         $update = Setting::where('setting_guid', $r->setting_guid)->first();
         $update->title = $r->title;
         $update->text = $r->text;
-        if ($r->has('image')) {
-            $image_name = $r->file('image')->getClientOriginalName();
-            $r->file('image')->move(storage_path('app/public/setting_images/'), $image_name);
+        if ($r->hasFile('image')) {
+            $image_name = $this->storeUpload($r->file('image'), 'setting_images');
             $update->image = $image_name;
         }
         $update->update();

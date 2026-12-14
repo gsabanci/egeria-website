@@ -48,7 +48,11 @@
             <!--end::Button-->
             @if(isset($data['button']['title']))
    .         <!--begin::Button-->
+            @if(!empty($data['button']['url']))
+            <a href="{{ $data['button']['url'] }}" class="btn btn-light-primary font-weight-bold btn-sm px-4 font-size-base ml-2">{{ $data['button']['title'] }}</a>
+            @else
             <a href="{{ isset($data['button']['id'])?$data['button']['id']:'' }}" data-toggle="modal" data-target="#{{ isset($data['button']['id'])?$data['button']['id']:'' }}" class="btn btn-light-primary font-weight-bold btn-sm px-4 font-size-base ml-2">{{  isset($data['button']['title'])?$data['button']['title']:''  }}</a>
+            @endif
             <!--end::Button-->
             @endif
         </div>

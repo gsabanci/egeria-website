@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr" prefix="og: https://ogp.me/ns#">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" prefix="og: https://ogp.me/ns#">
 
 <head>
     <meta charset="UTF-8" />
@@ -35,6 +35,17 @@
     <link href="{{ asset('frontend/assets/css/slick-theme.css') }}" rel="stylesheet" />
     <link href="{{ asset('frontend/assets/css/index.css') }}" rel="stylesheet" />
     <link href="{{ asset('frontend/assets/css/custom.css') }}" rel="stylesheet" />
+    <link href="{{ asset('frontend/assets/css/motion.css') }}?v=78" rel="stylesheet" />
+    <script>
+        // Kaydırınca beliren öğeler ilk boyamada gizli başlasın (titreme olmasın).
+        // motion.js yüklenemezse 2.5 sn sonra her şey normal görünür.
+        document.documentElement.classList.add('js-motion');
+        setTimeout(function () {
+            if (!document.documentElement.classList.contains('motion-ready')) {
+                document.documentElement.classList.remove('js-motion');
+            }
+        }, 2500);
+    </script>
     <link href="{{ asset('frontend/assets/css/cookie-consent.css') }}" rel="stylesheet">
     <link href="{{ asset('frontend/assets/css/select2.min.css') }}" rel="stylesheet" />
     <!-- <link rel="stylesheet" type="text/css" href="http://kenwheeler.github.io/slick/slick/slick-theme.css"/> -->
@@ -61,11 +72,15 @@
 
     @include('frontend.module.global.footer')
     @include('frontend.module.global.copyright')
+    @include('frontend.module.global.policyModals')
 
 
     @include('frontend.module.global.gototop')
 
-    @include('frontend.module.global.contactModal')
+    {{-- İletişim sayfasında form zaten sayfada; ikinci kopya (aynı id'ler) basılmasın --}}
+    @unless (request()->routeIs('contact'))
+        @include('frontend.module.global.contactModal')
+    @endunless
 
 
     <script src="{{ asset('frontend/scripts/jquery/jquery.min.js') }}"></script>
@@ -80,71 +95,41 @@
     <script src="{{ asset('frontend/scripts/owl-carousel/owl.carousel.min.js') }}"></script>
     <script src="{{ asset('frontend/scripts/bootstrap/popper.min.js') }}"></script>
     <script src="{{ asset('frontend/scripts/bootstrap/bootstrap.min.js') }}"></script>
+    <script src="{{ asset('frontend/assets/js/policy-modals.js') }}?v=1"></script>
     <script src="{{ asset('frontend/scripts/select2/select2.full.js') }}"></script>
     <script src="{{ asset('frontend/scripts/general/script.js') }}"></script>
-    <script src="{{ asset('frontend/scripts/general/vue.min.js') }}"></script>
-    <script src="{{ asset('frontend/scripts/general/axios.js') }}"></script>
-    <script src="{{ asset('frontend/vue/reqdemo.js') }}"></script>
-    <script src="https://www.google.com/recaptcha/api.js?onload=onloadCallback&render=explicit" async defer></script>
-
+    <script src="{{ asset('frontend/assets/js/phone-format.js') }}?v=2"></script>
+    <script src="{{ asset('frontend/assets/js/motion.js') }}?v=7"></script>
+    {{-- Demo talep formu (Vue/axios gerektirmez) --}}
+    <script src="{{ asset('frontend/vue/reqdemo.js') }}?v=2"></script>
     <script>
         // reCAPTCHA Site Key
         var RECAPTCHA_SITE_KEY = '{{ config("app.google_recaptcha_key") }}';
     </script>
+    {{-- reCAPTCHA artık sadece bir form açıldığında / görünür olduğunda yükleniyor --}}
+    <script src="{{ asset('frontend/assets/js/lazy-recaptcha.js') }}?v=3"></script>
 
     <script>
         $('.jarallax').jarallax({
             type: 'scroll',
         });
     </script>
-    @section('js')
-        <script>
-            // mask phone
-            $('#phone').usPhoneFormat({
-                format: 'xxx-xxx-xxxx',
-            });
-        </script>
-        <script>
-            var checkBtnC = document.getElementById("inputChckC");
-            var sendFormC = document.getElementById("sendFormC");
-
-            function checkC() {
-                if (checkBtnC.checked == false) {
-                    $('#sendFormC').attr("disabled", "disabled");
-                } else if (checkBtnC.checked != false) {
-                    $('#sendFormC').removeAttr("disabled", "");
-                }
+    <script>
+        // Onay kutusu işaretli değilse gönder butonunu kilitle (iletişim formu: check, demo formu: checkC)
+        function toggleSubmitByCheckbox(checkboxId, buttonSelector) {
+            var box = document.getElementById(checkboxId);
+            if (!box) return;
+            if (box.checked) {
+                $(buttonSelector).removeAttr('disabled');
+            } else {
+                $(buttonSelector).attr('disabled', 'disabled');
             }
-        </script>
-    @endsection
+        }
+        function check() { toggleSubmitByCheckbox('inputChck', '#sendForm'); }
+        function checkC() { toggleSubmitByCheckbox('inputChckC', '#sendFormC'); }
+    </script>
     @yield('js')
     <script>
-        var onloadCallback = function () {
-            if (!RECAPTCHA_SITE_KEY) {
-                console.warn('reCAPTCHA Site Key not configured');
-                return;
-            }
-
-            var cc = $('#contactCaptcha')
-            if (cc.length > 0) {
-                grecaptcha.render(document.getElementById('contactCaptcha'), {
-                    'sitekey': RECAPTCHA_SITE_KEY,
-                    'theme': 'light',
-                });
-            }
-            var jc = $('#jobCaptcha')
-            if (jc.length > 0) {
-                grecaptcha.render(document.getElementById('jobCaptcha'), {
-                    'sitekey': RECAPTCHA_SITE_KEY,
-                    'theme': 'light'
-                });
-            }
-            grecaptcha.render(document.getElementById('demoReq'), {
-                'sitekey': RECAPTCHA_SITE_KEY,
-                'theme': 'light'
-            });
-        };
-
         var demoCaptchaCallback = function (d) {
             if (d == undefined) {
                 $('#recapVal').val("error").click();

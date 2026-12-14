@@ -44,8 +44,7 @@ class StaffController extends Controller
         $staff->title=$r->title;
         $staff->queue=$r->queue;
         if($r->hasFile('image')) {
-            $image_name=$r->file('image')->getClientOriginalName();
-            $r->file('image')->move(storage_path('app/public/staff_photos/'),$image_name);
+            $image_name = $this->storeUpload($r->file('image'), 'staff_photos');
             $staff->image=$image_name;
         }
         $staff->office_guid=$r->office_guid;
@@ -63,9 +62,8 @@ class StaffController extends Controller
         $staff->title=$r->title;
         $staff->queue=$r->queue;
       
-        if (!is_null($r->image)) {
-            $image_name=$r->file('image')->getClientOriginalName();
-            $r->file('image')->move(storage_path('app/public/staff_photos/'),$image_name);
+        if ($r->hasFile('image')) {
+            $image_name = $this->storeUpload($r->file('image'), 'staff_photos');
             $staff->image=$image_name;
         }
        
