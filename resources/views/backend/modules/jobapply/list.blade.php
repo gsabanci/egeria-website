@@ -73,8 +73,7 @@
                                     <form action="{{ route('admin.jobapply_read', $job->ja_guid) }}" method="POST" class="d-inline">
                                         @csrf
                                         <button type="submit" title="Okundu olarak işaretle"
-                                            class="btn btn-icon btn-light btn-hover-primary btn-sm">ja_guid) }}"
-                                        class="btn btn-icon btn-light btn-hover-primary btn-sm">
+                                            class="btn btn-icon btn-light btn-hover-primary btn-sm mr-2">
                                         <span class="svg-icon svg-icon-md svg-icon-primary">
                                             <!--begin::Svg Icon | path:/metronic/theme/html/demo1/dist/assets/media/svg/icons/General/Trash.svg-->
                                             <svg version="1.0" xmlns="http://www.w3.org/2000/svg" width="1267.000000pt"

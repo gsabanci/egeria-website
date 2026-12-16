@@ -20,8 +20,8 @@ class JobApplyController extends Controller
         $d['theme'] = Theme::where('id', 1)->first();
         $d['data'] = array(
             'button' => array(
-                'route' => 'admin.jobapply.add',
-                'title' => '#',
+                'title' => null,
+                'id' => null,
             ),
             'pagetitle' => 'İş Başvuruları',
             'records' => JobApply::count(),
