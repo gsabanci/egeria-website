@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Site;
 
 use App\Models\Library;
+use App\Support\LibraryFiles;
 use App\Models\Setting;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
@@ -80,6 +81,18 @@ class LibraryController extends Controller
         $d['shortlink_image'] = asset('/storage/library/cover/' . $lib->image);
 
         return view('frontend.page.library_detail', $d);
+    }
+
+    /**
+     * Doküman dosyasını verir. Pasif ya da silinmiş dokümanlar için 404 döner;
+     * dosyalar herkese açık klasörde olmadığından adresi bilen biri de pasif dosyaya ulaşamaz.
+     */
+    public function file($library_guid)
+    {
+        $lib = Library::where('is_active', '1')->where('library_guid', $library_guid)->first();
+        abort_if(is_null($lib), 404);
+
+        return LibraryFiles::response($lib);
     }
 
     /**

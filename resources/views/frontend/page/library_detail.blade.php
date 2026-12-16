@@ -3,7 +3,7 @@
 
 @php
     $libTitle = optional($kutuphane_detay_baslik)->text ?: 'Kütüphane';
-    $fileUrl = $lib_detail->docname ? asset('storage/library/file/' . rawurlencode($lib_detail->docname)) : null;
+    $fileUrl = $lib_detail->docname ? route('lib_file', $lib_detail->library_guid) : null;
     $ext = strtoupper(pathinfo((string) $lib_detail->docname, PATHINFO_EXTENSION));
     $downloadLabel = trim(strip_tags((string) optional($static_texts->get('dokumani-indir-metni'))->value)) ?: 'Dokümanı İndir';
     $backLabel = optional($static_texts->get('kutuphane-tum-dokumanlar'))->value ?: 'Tüm dokümanlar';
@@ -40,7 +40,7 @@
                     <h1 class="c-article-hero__title" data-reveal>{{ $lib_detail->title }}</h1>
                     @if ($fileUrl)
                         <div class="c-lib-detail-hero__actions" data-reveal data-reveal-delay="0.15">
-                            <a class="c-career-btn c-lib-detail-hero__btn" href="{{ $fileUrl }}" target="_blank" rel="noopener" download="{{ $lib_detail->docname }}">
+                            <a class="c-career-btn c-lib-detail-hero__btn" href="{{ $fileUrl }}" target="_blank" rel="noopener" download="{{ \Illuminate\Support\Str::slug($lib_detail->title) ?: 'dokuman' }}.{{ strtolower($ext) }}">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
                                 {{ $downloadLabel }}
                             </a>
@@ -73,7 +73,7 @@
                         {{ $backLabel }}
                     </a>
                     @if ($fileUrl)
-                        <a class="c-career-btn c-lib-detail__btn" href="{{ $fileUrl }}" target="_blank" rel="noopener" download="{{ $lib_detail->docname }}">
+                        <a class="c-career-btn c-lib-detail__btn" href="{{ $fileUrl }}" target="_blank" rel="noopener" download="{{ \Illuminate\Support\Str::slug($lib_detail->title) ?: 'dokuman' }}.{{ strtolower($ext) }}">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
                             {{ $downloadLabel }}
                         </a>

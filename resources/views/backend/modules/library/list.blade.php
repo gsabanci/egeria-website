@@ -8,6 +8,21 @@
         {{ session('error') }}
     </div>
 @endif
+@if ($errors->any())
+    <div class="alert alert-danger" role="alert">
+        Kaydedilemedi:
+        <ul class="mb-0 mt-2">
+            @foreach ($errors->all() as $err)
+                <li>{{ $err }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+@if (request('hata') === 'dosya-boyutu')
+    <div class="alert alert-danger" role="alert">
+        Yüklemeye çalıştığınız dosya çok büyük. Döküman en fazla {{ $max_mb }} MB, kapak resmi en fazla 5 MB olabilir.
+    </div>
+@endif
 <div class="card card-custom">
     <!--begin::Header-->
     <div class="card-header border-0 py-5">
@@ -31,6 +46,7 @@
                         <th style="min-width: 50px">Kategorisi</th>
                         <th style="min-width: 50px">Dil Kodu</th>
                         <th style="min-width: 50px">Durumu</th>
+                        <th style="min-width: 130px">Eklenme Tarihi</th>
                         <th class="pr-0 text-right" style="min-width: 160px">İşlemler</th>
                     </tr>
                 </thead>
@@ -53,6 +69,7 @@
                                     <span class="label label-lg label-light-danger label-inline">Pasif</span>
                                 @endif
                             </td>
+                            <td class="text-nowrap">{{ optional($lib->created_at)->timezone('Europe/Istanbul')->format('d.m.Y H:i') }}</td>
                             <td class="pr-0 text-right">
                                 <a href="#" data-toggle="modal" data-target="#modal_{{ $lib->library_guid }}"
                                     class="btn btn-icon btn-light btn-hover-primary btn-sm mx-3">
@@ -132,12 +149,12 @@
                                                 <div class="form-group col-3">
                                                     <label for="recipient-name" class="col-form-label">Döküman
                                                         Kategorisi Seçiniz</label>
-                                                    <select class="custom-select" name="library_category_guid">
-                                                        <option value="" selected>Kategori Seçiniz</option>
+                                                    <select class="custom-select" name="library_category_slug">
+                                                        <option value="">Kategori Seçiniz</option>
                                                         @foreach ($library_categories as $lc)
                                                             <option
-                                                                {{ $lib->library_category_guid == $lc->library_category_guid ? 'selected' : '' }}
-                                                                value="{{ $lc->library_category_guid }}">
+                                                                {{ $lib->library_category_slug == $lc->slug ? 'selected' : '' }}
+                                                                value="{{ $lc->slug }}">
                                                                 {{ $lc->title }}</option>
                                                         @endforeach
                                                     </select>
@@ -160,7 +177,7 @@
                                                         Resmi</label>
                                                     <div class="custom-file">
                                                         <input type="file" class="custom-file-input"
-                                                            name="image" id="customFile">
+                                                            name="image" id="customFile" accept=".jpg,.jpeg,.png,.webp" data-max-mb="5">
                                                         <label class="custom-file-label" for="customFile">Resim
                                                             Seçiniz</label>
                                                     </div>
@@ -169,10 +186,15 @@
                                                     <label for="recipient-name" class="col-form-label">Döküman</label>
                                                     <div class="custom-file">
                                                         <input type="file" class="custom-file-input"
-                                                            name="docname">
+                                                            name="docname" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" data-max-mb="{{ $max_mb }}">
                                                         <label class="custom-file-label" for="customFile">Döküman
                                                             Seçiniz</label>
                                                     </div>
+                                                    <small class="form-text text-muted">PDF, Word, Excel, PowerPoint · en fazla {{ $max_mb }} MB.
+                                                        @if ($lib->docname)
+                                                            <a href="{{ route('admin.library_file', $lib->library_guid) }}" target="_blank" rel="noopener">Mevcut dosyayı aç</a>
+                                                        @endif
+                                                    </small>
                                                 </div>
                                                 <div class="form-group col-4">
                                                     <label for="recipient-name" class="col-form-label">Görüntülenme
@@ -219,7 +241,6 @@
                                                 <span aria-hidden="true">&times;</span>
                                             </button>
                                         </div>
-                                        <input type="hidden" name="library_guid" name="{{ $lib->library_guid }}">
                                         <div class="modal-body">
                                             <p>{{ $lib->title }} dökümanını silmek istediğinize emin misiniz?</p>
                                         </div>
@@ -294,7 +315,7 @@
                                                     Resmi</label>
                                                 <div class="custom-file">
                                                     <input type="file" class="custom-file-input" name="image"
-                                                        id="customFile" required>
+                                                        id="customFile" required accept=".jpg,.jpeg,.png,.webp" data-max-mb="5">
                                                     <label class="custom-file-label" for="customFile">Resim
                                                         Seçiniz</label>
                                                 </div>
@@ -303,10 +324,11 @@
                                                 <label for="recipient-name" class="col-form-label">Döküman</label>
                                                 <div class="custom-file">
                                                     <input type="file" class="custom-file-input" name="docname"
-                                                        required>
+                                                        required accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" data-max-mb="{{ $max_mb }}">
                                                     <label class="custom-file-label" for="customFile">Döküman
                                                         Seçiniz</label>
                                                 </div>
+                                                <small class="form-text text-muted">PDF, Word, Excel, PowerPoint · en fazla {{ $max_mb }} MB</small>
                                             </div>
                                             <div class="form-group col-2">
                                                 <label for="recipient-name" class="col-form-label">Görüntülenme
@@ -356,6 +378,24 @@
             $('.summernote').summernote({
                 height: 150
             });
+
+            // Büyük dosyayı yüklemeden önce uyar (sunucuda da ayrıca kontrol edilir)
+            $(document).on('change', 'input[type=file][data-max-mb]', function() {
+                var f = this.files && this.files[0];
+                var max = parseFloat($(this).data('max-mb'));
+                if (f && f.size > max * 1024 * 1024) {
+                    alert('Seçilen dosya ' + (f.size / 1048576).toFixed(1) + ' MB. En fazla ' + max + ' MB yükleyebilirsiniz.');
+                    this.value = '';
+                    $(this).next('.custom-file-label').text('Dosya Seçiniz');
+                    return;
+                }
+                if (f) { $(this).next('.custom-file-label').text(f.name); }
+            });
+
+            // Hatalı kayıttan sonra sayfaya dönüldüğünde hata görünür olsun
+            @if ($errors->any() || request('hata'))
+                window.scrollTo(0, 0);
+            @endif
         });
 
         var editPrevImage = function(event, id) {

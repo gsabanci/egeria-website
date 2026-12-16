@@ -62,7 +62,7 @@
                                 </td>
                                 <td>
                                     @if(!is_null($job->cv))
-                                        <a href="{{ asset('storage/cv/' . $job->cv) }}" target="_blank">İndir</a>
+                                        <a href="{{ route('admin.jobapply_cv', $job->ja_guid) }}">İndir</a>
                                     @else
                                         <i class="flaticon2-cross text-danger"></i>
                                     @endif

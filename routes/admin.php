@@ -122,6 +122,7 @@ Route::post('/job-categories-delete', [JobCategoryController::class, 'delete'])-
 Route::get('/job-applies', [JobApplyController::class, 'home'])->name('admin.jobapplies');
 Route::get('/job-apply-delete/{ja_guid}', [JobApplyController::class, 'delete'])->name('admin.jobapply_delete');
 Route::get('/job-apply-read/{ja_guid}', [JobApplyController::class, 'readed'])->name('admin.jobapply_read');
+Route::get('/job-apply-cv/{ja_guid}', [JobApplyController::class, 'cv'])->name('admin.jobapply_cv');
 
 //SOSYAL MEDYA
 Route::get('/social-media', [SocialController::class, 'home'])->name('admin.socialmedia');
@@ -200,6 +201,7 @@ Route::get('/libraries', [LibraryController::class, 'home'])->name('admin.librar
 Route::post('/libraries-add', [LibraryController::class, 'add'])->name('admin.library_add');
 Route::post('/libraries-update', [LibraryController::class, 'update'])->name('admin.library_update');
 Route::post('/libraries-delete', [LibraryController::class, 'delete'])->name('admin.library_delete');
+Route::get('/libraries-file/{library_guid}', [LibraryController::class, 'file'])->name('admin.library_file');
 
 //KÜTÜPHANE KATEGORİSİ
 Route::get('/library-categories', [LibraryCategoryController::class, 'home'])->name('admin.library_categories');

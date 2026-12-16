@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\App;
 use App\Models\SystemSetting;
 use App\Http\Controllers\Controller;
 use App\Support\Phone;
+use App\Support\CvFiles;
+use Illuminate\Support\Facades\Log;
 
 class CareerController extends Controller
 {
@@ -113,6 +115,16 @@ class CareerController extends Controller
         ];
     }
 
+    /** İş başvurusu maillerinin alıcıları: admin'deki "career-mail" ayarı (virgülle birden fazla yazılabilir); boşsa ik@. */
+    public static function careerRecipients(): array
+    {
+        $value = (string) SystemSetting::where('s_key', 'career-mail')->value('s_value');
+        $list = array_values(array_filter(array_map('trim', explode(',', $value)), function ($a) {
+            return filter_var($a, FILTER_VALIDATE_EMAIL);
+        }));
+        return $list ?: ['ik@egeria.com.tr'];
+    }
+
     public function job_apply(Request $r)
     {
         $valid = $r->validate([
@@ -145,29 +157,35 @@ class CareerController extends Controller
         $apply->email = $r->email;
         $apply->readed = '0';
 
-        // Orijinal ad yerine tahmin edilemeyen benzersiz bir isimle kaydedilir
-        $filename = $this->storeUpload($r->file('cv'), 'cv', ['pdf', 'doc', 'docx']);
+        // CV kişisel veridir: web'den erişilemeyen klasöre, tahmin edilemeyen bir isimle kaydedilir
+        $filename = CvFiles::store($r->file('cv'));
         $apply->cv = $filename;
 
         $apply->save();
 
+        // Başvuruyu İK ekibine CV ekli mail olarak ilet
+        $langNames = ['tr' => 'Türkçe', 'en' => 'English', 'bg' => 'Български'];
+        $lang = App::getLocale();
+        $mailaddr = self::careerRecipients();
         try {
-            $job = Job::where("job_guid", $r->job_guid)->first();
-
-            $array = [
+            Mail::to($mailaddr)->send(new CareerMail([
                 'name' => $r->name,
                 'surname' => $r->surname,
                 'phone' => $r->phone,
                 'email' => $r->email,
-                'job_title' => $job->title,
-                'attach' => $filename
-            ];
-
-            $mailaddr = SystemSetting::where("s_key", "career-mail")->first()->s_value;
-
-            Mail::to($mailaddr)->send(new CareerMail($array));
+                'job_title' => (string) Job::where('job_guid', $r->job_guid)->value('title'),
+                'lang' => $langNames[$lang] ?? strtoupper($lang),
+                'date' => $apply->created_at->timezone('Europe/Istanbul')->format('d.m.Y H:i'),
+                'apply_id' => $apply->id,
+                'attach' => $filename,
+            ]));
         } catch (\Throwable $th) {
-            //throw $th;
+            // Adaya hata gösterilmez (başvuru kaydedildi) ama log'a yazılır
+            Log::error('İş başvurusu maili gönderilemedi', [
+                'job_apply_id' => $apply->id,
+                'to' => $mailaddr,
+                'error' => $th->getMessage(),
+            ]);
         }
 
         return redirect()->back()->with('success', $this->localText('basvuru-basarili', 'İş başvurunuz başarıyla alınmıştır.'));
