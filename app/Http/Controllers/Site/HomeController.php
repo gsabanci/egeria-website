@@ -71,6 +71,9 @@ class HomeController extends Controller
         if ($validator->fails()) {
             return redirect()->back()->with('error', $this->localText('demo-hata-eposta', 'Lütfen geçerli bir e-posta adresi giriniz.'));
         }
+        if ($problem = $this->emailProblem($r->email)) {
+            return redirect()->back()->with('error', $problem);
+        }
 
         $check = Subscription::where("email", $r->email)->first();
         if (!is_null($check)) {

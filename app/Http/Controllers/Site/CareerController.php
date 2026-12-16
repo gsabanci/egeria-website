@@ -132,7 +132,11 @@ class CareerController extends Controller
             'name' => 'required|string|max:100',
             'surname' => 'required|string|max:100',
             'phone' => ['required', 'string', 'max:30', 'regex:/^[0-9+()\s-]{7,30}$/'],
-            'email' => 'required|email|max:150',
+            'email' => ['bail', 'required', 'email', 'max:150', function ($attribute, $value, $fail) {
+                if ($problem = $this->emailProblem($value)) {
+                    $fail($problem);
+                }
+            }],
             'cv' => 'required|file|mimes:pdf,doc,docx|max:10240',
             // "required" olmadan bu kural, alan hiç gönderilmezse atlanıyordu
             'g-recaptcha-response' => 'required|recaptcha',

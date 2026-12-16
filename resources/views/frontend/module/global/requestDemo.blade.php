@@ -40,7 +40,7 @@
                             </div>
                             <div class="c-apply-form__field">
                                 <label for="demoInputPhone">{{ $dt('telefon', 'Telefon') }}</label>
-                                <input type="tel" id="demoInputPhone" class="phone" name="phone" maxlength="20" autocomplete="tel" required>
+                                <input type="tel" id="demoInputPhone" name="phone" maxlength="30" autocomplete="tel" required>
                             </div>
                         </div>
                         <div class="c-apply-form__field">
