@@ -37,7 +37,11 @@ class ContactController extends Controller
             'name' => 'required|string|max:100',
             'surname' => 'required|string|max:100',
             'phone' => ['required', 'string', 'max:30', 'regex:/^[0-9+()\s-]{7,30}$/'],
-            'email' => 'required|email|max:150',
+            'email' => ['bail', 'required', 'email', 'max:150', function ($attribute, $value, $fail) {
+                if ($problem = $this->emailProblem($value)) {
+                    $fail($problem);
+                }
+            }],
             'company_name' => 'required|string|max:150',
             'msg' => 'nullable|string|max:5000',
             // "required" olmadan bu kural, alan hiç gönderilmezse atlanıyordu
@@ -101,6 +105,9 @@ class ContactController extends Controller
                 $captchaFailed ? 'Lütfen “Ben robot değilim” kutusunu işaretleyin.' : 'Lütfen tüm alanları eksiksiz doldurunuz ve geçerli bilgiler girdiğinizden emin olunuz.');
             return response()->json($d, 200);
         } else {
+            if ($problem = $this->emailProblem($r->email)) {
+                return response()->json(['result' => 400, 'msg' => $problem], 200);
+            }
 
             // Telefon maskesiz, yazıldığı gibi kaydedilir (yalnızca fazla boşluklar temizlenir)
             $r->merge(['phone' => preg_replace('/\s+/', ' ', trim((string) $r->phone))]);

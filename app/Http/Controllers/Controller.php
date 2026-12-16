@@ -6,6 +6,7 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Foundation\Bus\DispatchesJobs;
 use Illuminate\Foundation\Validation\ValidatesRequests;
 use App\Models\StaticText;
+use App\Support\EmailCheck;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\App;
 use Illuminate\Routing\Controller as BaseController;
@@ -29,6 +30,24 @@ class Controller extends BaseController
     {
         $v = StaticText::where('key', $key)->where('lang_code', App::getLocale())->value('value');
         return trim(strip_tags((string) $v)) ?: $fallback;
+    }
+
+    /**
+     * Formlardaki e-posta adresi için ziyaretçiye gösterilecek hata mesajı; adres uygunsa null.
+     * Yaygın sağlayıcılarda yazım hatası varsa doğrusu önerilir: "... Bunu mu demek istediniz: ahmet@gmail.com?"
+     * Alan adı e-posta alamıyorsa (ör. "gmial.con") adresin kontrol edilmesi istenir.
+     */
+    protected function emailProblem(?string $email): ?string
+    {
+        $base = $this->localText('eposta-hata-kontrol', 'Lütfen e-posta adresinizi kontrol edin.');
+
+        $suggestion = EmailCheck::suggestion($email);
+        if ($suggestion) {
+            return $base . ' ' . str_replace(':email', $suggestion,
+                $this->localText('eposta-oneri', 'Bunu mu demek istediniz: :email?'));
+        }
+
+        return EmailCheck::domainAcceptsMail($email) ? null : $base;
     }
 
     /**
