@@ -65,16 +65,4 @@ class JobApplyController extends Controller
 
         return redirect()->back()->with('success', 'İş başvurusu ve CV dosyası silindi.');
     }
-
-    public function readed($ja_guid)
-    {
-        $apply = JobApply::where('ja_guid', $ja_guid)->first();
-        if (is_null($apply)) {
-            return redirect()->back()->with('error', 'İş başvurusu bulunamadı.');
-        }
-        $apply->readed = '1';
-        $apply->update();
-
-        return redirect()->back()->with('success', 'Başvuru okundu olarak işaretlendi.');
-    }
 }

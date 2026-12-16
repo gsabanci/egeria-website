@@ -107,11 +107,6 @@
                     <a href="{{ route('admin.jobapplies') }}" class="menu-link">
                         <i class="menu-icon flaticon2-avatar"></i>
                         <span class="menu-text">İş Başvuruları</span>
-                        <span class="menu-label">
-                            @if ($applies > 0)
-                                <span class="label label-danger label-inline">new</span>
-                            @endif
-                        </span>
                     </a>
                 </li>
                 <li class="menu-item" aria-haspopup="true">

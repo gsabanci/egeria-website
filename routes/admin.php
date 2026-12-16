@@ -122,7 +122,6 @@ Route::post('/job-categories-delete', [JobCategoryController::class, 'delete'])-
 Route::get('/job-applies', [JobApplyController::class, 'home'])->name('admin.jobapplies');
 // Veri değiştiren işlemler POST + CSRF ile (link olarak açılınca/önizlenince tetiklenmesin)
 Route::post('/job-apply-delete/{ja_guid}', [JobApplyController::class, 'delete'])->name('admin.jobapply_delete');
-Route::post('/job-apply-read/{ja_guid}', [JobApplyController::class, 'readed'])->name('admin.jobapply_read');
 Route::get('/job-apply-cv/{ja_guid}', [JobApplyController::class, 'cv'])->name('admin.jobapply_cv');
 
 //SOSYAL MEDYA
