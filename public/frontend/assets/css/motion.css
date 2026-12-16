@@ -3363,10 +3363,28 @@ a.c-job-hero__chip:hover { background: rgba(255, 255, 255, .14); border-color: r
     background: rgba(255, 255, 255, .09);
     box-shadow: 0 0 0 4px rgba(124, 58, 237, .22);
 }
-/* Tarayıcının otomatik doldurduğu alanlar beyaz zemine dönmesin */
-.c-demo .c-apply-form__field input:-webkit-autofill {
+/* Tarayıcının otomatik doldurduğu alanlar beyaz zemine dönmesin.
+   Öneriden seçilen alan aynı anda odaklı da olduğundan :focus/:hover hâlleri de kapsanmalı;
+   yoksa odak stili gölgeyi ezip tarayıcının beyaz zeminini ortaya çıkarıyordu (beyaz yazı + beyaz zemin). */
+.c-demo .c-apply-form .c-apply-form__field input:-webkit-autofill,
+.c-demo .c-apply-form .c-apply-form__field input:-webkit-autofill:hover,
+.c-demo .c-apply-form .c-apply-form__field input:-webkit-autofill:active {
     -webkit-text-fill-color: #fff;
     -webkit-box-shadow: 0 0 0 1000px #241838 inset;
+    box-shadow: 0 0 0 1000px #241838 inset;
+    caret-color: #fff;
+    transition: background-color 9999s ease-out 0s;
+}
+.c-demo .c-apply-form .c-apply-form__field input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #fff;
+    -webkit-box-shadow: 0 0 0 1000px #2a1c42 inset, 0 0 0 4px rgba(124, 58, 237, .22);
+    box-shadow: 0 0 0 1000px #2a1c42 inset, 0 0 0 4px rgba(124, 58, 237, .22);
+    border-color: rgba(167, 139, 250, .8);
+    caret-color: #fff;
+    transition: background-color 9999s ease-out 0s;
+}
+.c-demo .c-apply-form .c-apply-form__field input:autofill {
+    -webkit-text-fill-color: #fff;
     caret-color: #fff;
 }
 .c-demo .c-apply-form__check label { color: rgba(255, 255, 255, .62); }
