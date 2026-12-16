@@ -71,6 +71,16 @@ class ContactController extends Controller
         return redirect()->back()->with('success', $this->localText('iletisim-basarili', 'İletişim talebiniz başarıyla alınmıştır.'));
     }
 
+    /** Demo talebi maillerinin alıcıları. Admin'deki "demo-request-mail" ayarı (virgülle birden fazla adres yazılabilir); boşsa satis@. */
+    public static function demoRecipients(): array
+    {
+        $value = (string) SystemSetting::where('s_key', 'demo-request-mail')->value('s_value');
+        $list = array_values(array_filter(array_map('trim', explode(',', $value)), function ($a) {
+            return filter_var($a, FILTER_VALIDATE_EMAIL);
+        }));
+        return $list ?: ['satis@egeria.com.tr'];
+    }
+
     public function send_req(Request $r)
     {
 
@@ -103,20 +113,29 @@ class ContactController extends Controller
             $m->message = $r->msg;
             $m->save();
     
+            // Talebi satış ekibine form şeklinde mail olarak ilet
+            $langNames = ['tr' => 'Türkçe', 'en' => 'English', 'bg' => 'Български'];
+            $lang = App::getLocale();
+            $mailaddr = self::demoRecipients();
             try {
-                $array = [
+                Mail::to($mailaddr)->send(new DemoMail([
                     'name' => $r->name,
                     'surname' => $r->surname,
                     'phone' => $r->phone,
                     'email' => $r->email,
                     'msg' => $r->msg,
-                ];
-
-                $mailaddr = SystemSetting::where("s_key", "demo-request-mail")->first()->s_value;
-                
-                Mail::to($mailaddr)->send(new DemoMail($array));
+                    'lang' => $langNames[$lang] ?? strtoupper($lang),
+                    'page' => $r->headers->get('referer'),
+                    'date' => $m->created_at->timezone('Europe/Istanbul')->format('d.m.Y H:i'),
+                    'req_id' => $m->id,
+                ]));
             } catch (\Throwable $th) {
-                //throw $th;
+                // Kullanıcıya hata gösterilmez (talep veritabanına kaydedildi) ama log'a yazılır
+                Log::error('Demo talebi maili gönderilemedi', [
+                    'demo_req_id' => $m->id,
+                    'to' => $mailaddr,
+                    'error' => $th->getMessage(),
+                ]);
             }
 
             $this->sendWebhook("egeria.com.tr Demo Talebi \n Ad Soyad: {$r->name} {$r->surname}\nE-posta: {$r->email}\nTelefon: {$r->phone}\nŞirket: EGERIA\nNotlar: {$r->msg}");

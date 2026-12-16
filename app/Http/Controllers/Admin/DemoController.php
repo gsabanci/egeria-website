@@ -27,7 +27,8 @@ class DemoController extends Controller
             'records' => null,
             'has_search' => null
         );
-        $d['demo']=DemoReq::paginate(10);
+        // En yeni talep en üstte
+        $d['demo']=DemoReq::orderBy('created_at', 'DESC')->orderBy('id', 'DESC')->paginate(10);
 
         return view('backend.pages.demo',$d);
     }

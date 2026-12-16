@@ -49,6 +49,8 @@ Route::any('/haber-detay/{slug}',[NewsController::class,'detail'])->name('news_d
 Route::get('/kutuphane', [LibraryController::class, 'home'])->name('libraries');
 Route::get('/kutuphane/{slug}', [LibraryController::class, 'category'])->name('lib_category');
 Route::any('/kutuphane/dokuman/{slug}', [LibraryController::class, 'detail'])->name('lib_detail');
+// Doküman dosyası: yalnızca yayındaki (aktif) dokümanlar verilir
+Route::get('/kutuphane/dosya/{library_guid}', [LibraryController::class, 'file'])->name('lib_file');
 
 Route::get('/bize-ulasin',[ContactController::class,'home'])->name('contact');
 
@@ -82,7 +84,8 @@ Route::post('/subscription',[HomeController::class,'subscription'])->middleware(
 // CV'ler kişisel veri olduğu için canlıdan çekilmez.
 if (app()->environment('local')) {
     Route::get('storage/{path}', function (string $path) {
-        abort_if(str_starts_with($path, 'cv/') || str_contains($path, '..'), 404);
+        // Kütüphane dokümanları artık korumalı klasörde; canlıdaki gibi eski adres 404 olsun
+        abort_if(str_starts_with($path, 'cv/') || str_starts_with($path, 'library/file/') || str_contains($path, '..'), 404);
 
         return redirect()->away(rtrim(config('app.live_site_url'), '/') . '/storage/' . $path);
     })->where('path', '.*')->withoutMiddleware([\App\Http\Middleware\SetLanguage::class]);

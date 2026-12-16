@@ -3,6 +3,7 @@
 namespace App\Exceptions;
 
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Http\Exceptions\PostTooLargeException;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -36,6 +37,13 @@ class Handler extends ExceptionHandler
     {
         $this->reportable(function (Throwable $e) {
             //
+        });
+
+        // Sunucunun yükleme sınırı aşıldığında admin kütüphane formunda boş 413 sayfası yerine anlaşılır mesaj göster
+        $this->renderable(function (PostTooLargeException $e, $request) {
+            if ($request->is('admin/libraries-*')) {
+                return redirect()->route('admin.libraries', ['hata' => 'dosya-boyutu']);
+            }
         });
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Site;
 use DB;
 use Str;
 use Mail;
+use Illuminate\Support\Facades\Log;
 use App\Models\News;
 use App\Models\NewsCategory;
 use App\Models\Staff;
@@ -83,10 +84,15 @@ class HomeController extends Controller
 
         $array = [];
 
-        try {
-            Mail::to($r->email)->send(new NewsletterMail($array));
-        } catch (\Throwable $th) {
-            //throw $th;
+        // Müşteriye giden mail yalnızca kurumsal (@egeria.com.tr) bir gönderen adresi ayarlıysa gönderilir;
+        // gmail vb. bir hesapla müşteriye mail gitmesin.
+        $from = strtolower((string) config('mail.from.address'));
+        if (str_ends_with($from, '@egeria.com.tr')) {
+            try {
+                Mail::to($r->email)->send(new NewsletterMail($array));
+            } catch (\Throwable $th) {
+                Log::error('E-bülten hoş geldin maili gönderilemedi', ['error' => $th->getMessage()]);
+            }
         }
 
         return redirect()->back()->with('success', $this->localText('bulten-basarili', 'Abonelik işleminiz başarıyla gerçekleşti.'));

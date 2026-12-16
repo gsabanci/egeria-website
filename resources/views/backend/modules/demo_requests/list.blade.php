@@ -29,7 +29,8 @@
             <th style="max-width: 30px">ID</th>
             <th style="min-width: 200px">Ad Soyad</th>
             <th style="min-width: 50px">Telefon</th>
-            <th style="min-width: 50">E-mail</th>
+            <th style="min-width: 50px">E-mail</th>
+            <th style="min-width: 140px">Talep Tarihi</th>
             <th class="pr-0 text-right" style="min-width: 160px">İşlemler</th>
           </tr>
         </thead>
@@ -43,6 +44,7 @@
             </td>
             <td>{{ $c->phone }}</td>
             <td>{{ $c->email }}</td>
+            <td class="text-nowrap">{{ optional($c->created_at)->timezone('Europe/Istanbul')->format('d.m.Y H:i') }}</td>
             <td class="pr-0 text-right">
               <a href="#" data-toggle="modal" data-target="#modal_{{ $c->req_guid }}"
                 class="btn btn-icon btn-light btn-hover-primary btn-sm mx-3">
@@ -91,7 +93,7 @@
               <div class="modal-dialog modal-lg" role="document">
                 <div class="modal-content">
                   <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">İletişim</h5>
+                    <h5 class="modal-title" id="exampleModalLabel">Demo Talebi #{{ $c->id }}</h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                       <span aria-hidden="true">&times;</span>
                     </button>
@@ -117,6 +119,16 @@
                         <label for="recipient-name" class="col-form-label">Email</label>
                         <input type="text" class="form-control" value="{{ $c->email }}" name="linkedin" disabled>
                       </div>
+                    </div>
+                    <div class="row">
+                      <div class="form-group col-6">
+                        <label class="col-form-label">Talep Tarihi</label>
+                        <input type="text" class="form-control" value="{{ optional($c->created_at)->timezone('Europe/Istanbul')->format('d.m.Y H:i') }}" disabled>
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label class="col-form-label">Mesaj</label>
+                      <textarea class="form-control" rows="6" disabled>{{ $c->message }}</textarea>
                     </div>
                     
                   </div>

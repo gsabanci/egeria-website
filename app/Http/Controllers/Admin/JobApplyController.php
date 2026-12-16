@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\JobApply;
 use App\Models\Theme;
+use App\Support\CvFiles;
 
 class JobApplyController extends Controller
 {
@@ -19,29 +20,49 @@ class JobApplyController extends Controller
         $d['theme'] = Theme::where('id', 1)->first();
         $d['data'] = array(
             'button' => array(
-                'route' => 'admin.jobapply.add',
-                'title' => '#',
+                'title' => null,
+                'id' => null,
             ),
             'pagetitle' => 'İş Başvuruları',
-            'records' => JobApply::with('job_detail.office')->count(),
+            'records' => JobApply::count(),
             'has_search' => null
         );
-        $d['jobapplies'] = JobApply::withTrashed()->with('job_detail.office')->paginate(10);
+        // Silinen başvurular listelenmez; en yeni başvuru en üstte
+        $d['jobapplies'] = JobApply::with('job_detail.office')->orderBy('created_at', 'DESC')->orderBy('id', 'DESC')->paginate(10);
         return view('backend.pages.jobapply', $d);
     }
+    /** CV'yi indirir. CV'ler korumalı klasörde olduğundan yalnızca admin girişiyle erişilebilir. */
+    public function cv($ja_guid)
+    {
+        $apply = JobApply::where('ja_guid', $ja_guid)->firstOrFail();
+        $path = CvFiles::path($apply->cv);
+        abort_if(is_null($path), 404, 'CV dosyası bulunamadı.');
+
+        $res = response()->download($path, CvFiles::downloadName($apply->fullname, $path), [
+            'Content-Type' => CvFiles::mime($path),
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+        // Kişisel veri: tarayıcı/proxy önbelleğinde tutulmasın
+        $res->setPrivate();
+        $res->headers->addCacheControlDirective('no-store');
+
+        return $res;
+    }
+
     public function delete($ja_guid)
     {
-        $delete = JobApply::where('ja_guid', $ja_guid)->first();
-        $delete->delete();
-        return redirect()->back()->with('success', 'İş başvurusu başarıyla kaldırıldı.');
-    }
-    public function readed($ja_guid)
-    {
-        
-        $read=JobApply::where('ja_guid',$ja_guid)->first();
-        $read->readed='1';
-        $read->update();
-        return redirect()->back()->with('success','İş ilanı okundu olarak güncellendi.');
+        $apply = JobApply::where('ja_guid', $ja_guid)->first();
+        if (is_null($apply)) {
+            return redirect()->back()->with('error', 'İş başvurusu daha önce silinmiş veya mevcut değil.');
+        }
 
+        // KVKK: silinen başvurunun CV dosyası da sunucudan kaldırılır
+        $cvPath = CvFiles::path($apply->cv);
+        if ($cvPath) {
+            @unlink($cvPath);
+        }
+        $apply->delete();
+
+        return redirect()->back()->with('success', 'İş başvurusu ve CV dosyası silindi.');
     }
 }

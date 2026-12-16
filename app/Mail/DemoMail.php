@@ -3,31 +3,43 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
+/**
+ * Web sitesindeki "Demo Talep Et" formundan gelen başvuruyu satış ekibine iletir.
+ * Yanıtla (Reply-To) adresi müşterinin e-postasıdır; satış ekibi maile doğrudan yanıt verebilir.
+ */
 class DemoMail extends Mailable
 {
     use Queueable, SerializesModels;
+
     protected $variables;
-    /**
-     * Create a new message instance.
-     *
-     * @return void
-     */
-    public function __construct($variables)
+
+    public function __construct(array $variables)
     {
-        $this->variables=$variables;
+        $this->variables = $variables;
     }
 
-    /**
-     * Build the message.
-     *
-     * @return $this
-     */
     public function build()
     {
-        return $this->markdown('frontend.email.new')->with('variables',$this->variables);
+        $v = $this->variables;
+        $fullName = trim(($v['name'] ?? '') . ' ' . ($v['surname'] ?? ''));
+
+        $subject = 'Yeni Demo Talebi – ' . ($fullName !== '' ? $fullName : 'Web Sitesi');
+        if (!empty($v['is_test'])) {
+            $subject = '[TEST] ' . $subject;
+        }
+
+        $mail = $this->subject($subject)
+            ->view('frontend.email.demo')
+            ->text('frontend.email.demo_text')
+            ->with('v', $v);
+
+        if (!empty($v['email']) && filter_var($v['email'], FILTER_VALIDATE_EMAIL)) {
+            $mail->replyTo($v['email'], $fullName !== '' ? $fullName : null);
+        }
+
+        return $mail;
     }
 }

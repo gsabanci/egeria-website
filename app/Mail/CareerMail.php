@@ -2,36 +2,58 @@
 
 namespace App\Mail;
 
+use App\Support\CvFiles;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
+/**
+ * Kariyer sayfasından gelen iş başvurusunu İK ekibine CV ekli olarak iletir.
+ * Yanıtla (Reply-To) adresi adayın e-postasıdır.
+ */
 class CareerMail extends Mailable
 {
     use Queueable, SerializesModels;
+
     protected $variables;
-    /**
-     * Create a new message instance.
-     *
-     * @return void
-     */
-    public function __construct($variables)
+
+    public function __construct(array $variables)
     {
-        $this->variables=$variables;
+        $this->variables = $variables;
     }
 
-    /**
-     * Build the message.
-     *
-     * @return $this
-     */
     public function build()
     {
-        if(isset($this->variables['attach'])) {
-            return $this->markdown('frontend.email.career')->attach(storage_path('app/public/cv/'.$this->variables['attach']))->with('variables',$this->variables);
-        } else {
-            return $this->markdown('frontend.email.career')->with('variables',$this->variables);
+        $v = $this->variables;
+        $fullName = trim(($v['name'] ?? '') . ' ' . ($v['surname'] ?? ''));
+
+        $cvPath = CvFiles::path($v['attach'] ?? null);
+        $v['cv_attached'] = (bool) $cvPath;
+
+        $subject = 'Yeni İş Başvurusu – ' . ($fullName !== '' ? $fullName : 'Web Sitesi');
+        if (!empty($v['job_title'])) {
+            $subject .= ' (' . $v['job_title'] . ')';
         }
+        if (!empty($v['is_test'])) {
+            $subject = '[TEST] ' . $subject;
+        }
+
+        $mail = $this->subject($subject)
+            ->view('frontend.email.career')
+            ->text('frontend.email.career_text')
+            ->with('v', $v);
+
+        if ($cvPath) {
+            $mail->attach($cvPath, [
+                'as' => CvFiles::downloadName($fullName, $cvPath),
+                'mime' => CvFiles::mime($cvPath),
+            ]);
+        }
+
+        if (!empty($v['email']) && filter_var($v['email'], FILTER_VALIDATE_EMAIL)) {
+            $mail->replyTo($v['email'], $fullName !== '' ? $fullName : null);
+        }
+
+        return $mail;
     }
 }

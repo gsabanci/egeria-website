@@ -17,7 +17,6 @@ use App\Models\Service;
 use App\Models\Setting;
 use App\Models\Category;
 use App\Models\Industry;
-use App\Models\JobApply;
 use App\Models\JobCategory;
 use App\Models\NewsCategory;
 use App\Models\Language;
@@ -131,9 +130,6 @@ class AppServiceProvider extends ServiceProvider
 
         $kullanim_kosullari = Setting::where('slug', 'kullanim-kosullari')->where('lang_code', $lang)->first();
         view()->share('kullanim_kosullari', $kullanim_kosullari);
-
-        $applies = JobApply::where('readed', '0')->count();
-        view()->share('applies', $applies);
 
         $labors = Labor::where('lang_code', $lang)->orderBy('queue')->get();
         view()->share('labors', $labors);

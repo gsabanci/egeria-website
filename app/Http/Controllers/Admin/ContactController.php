@@ -16,7 +16,8 @@ class ContactController extends Controller
     
     public function home()
     {
-        $d['contact']=Contact::get();
+        // En yeni mesaj en üstte, sayfa başına 10 kayıt
+        $d['contact']=Contact::orderBy('created_at', 'DESC')->orderBy('id', 'DESC')->paginate(10);
         $d['theme'] = Theme::where('id', 1)->first();
         $d['data'] = array(
             'button' => array(
