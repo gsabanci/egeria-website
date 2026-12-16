@@ -42,7 +42,7 @@
                                 <td>
                                     <span
                                         class="text-dark-75 font-weight-bolder d-block font-size-lg">{{ $job->fullname }}</span>
-                                    <span class="text-muted font-weight-bold">{{ $job->job_detail->title  }}</span>
+                                    <span class="text-muted font-weight-bold">{{ optional($job->job_detail)->title ?? 'İlan silinmiş' }}</span>
                                 </td>
                                 <td>
                                     @php
@@ -67,9 +67,13 @@
                                         <i class="flaticon2-cross text-danger"></i>
                                     @endif
                                 </td>
-                                <td>{{ $job->created_at }}</td>
+                                <td class="text-nowrap">{{ optional($job->created_at)->timezone('Europe/Istanbul')->format('d.m.Y H:i') }}</td>
                                 <td class="pr-0 text-right pr-2">
-                                    <a href="{{ route('admin.jobapply_read', $job->ja_guid) }}"
+                                    @if ($job->readed === '0')
+                                    <form action="{{ route('admin.jobapply_read', $job->ja_guid) }}" method="POST" class="d-inline">
+                                        @csrf
+                                        <button type="submit" title="Okundu olarak işaretle"
+                                            class="btn btn-icon btn-light btn-hover-primary btn-sm">ja_guid) }}"
                                         class="btn btn-icon btn-light btn-hover-primary btn-sm">
                                         <span class="svg-icon svg-icon-md svg-icon-primary">
                                             <!--begin::Svg Icon | path:/metronic/theme/html/demo1/dist/assets/media/svg/icons/General/Trash.svg-->
@@ -107,8 +111,10 @@
 
                                             <!--end::Svg Icon-->
                                         </span>
-                                    </a>
-                                    <a href="{{ route('admin.jobapply_delete', $job->ja_guid) }}"
+                                    </button>
+                                    </form>
+                                    @endif
+                                    <a href="#" data-toggle="modal" data-target="#delete_{{ $job->ja_guid }}" title="Sil"
                                         class="btn btn-icon btn-light btn-hover-primary btn-sm">
                                         <span class="svg-icon svg-icon-md svg-icon-primary">
                                             <!--begin::Svg Icon | path:/metronic/theme/html/demo1/dist/assets/media/svg/icons/General/Trash.svg-->
@@ -133,6 +139,29 @@
                     </tbody>
                 </table>
             </div>
+            @foreach($jobapplies as $job)
+                <div class="modal fade" id="delete_{{ $job->ja_guid }}" tabindex="-1" role="dialog" aria-hidden="true">
+                    <div class="modal-dialog" role="document">
+                        <form action="{{ route('admin.jobapply_delete', $job->ja_guid) }}" method="POST" class="modal-content">
+                            @csrf
+                            <div class="modal-header">
+                                <h5 class="modal-title">Başvuruyu Sil</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Kapat">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <p class="mb-2"><strong>{{ $job->fullname }}</strong> adlı kişinin başvurusunu silmek istediğinize emin misiniz?</p>
+                                <p class="text-muted mb-0">Başvurunun CV dosyası da sunucudan kalıcı olarak silinir.</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Vazgeç</button>
+                                <button type="submit" class="btn btn-danger">Sil</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            @endforeach
         @else
             <div class="alert alert-secondary">
                 Sistemde kayıtlı bir iş başvurusu bulunmamaktadır.

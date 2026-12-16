@@ -24,16 +24,17 @@ class JobApplyController extends Controller
                 'title' => '#',
             ),
             'pagetitle' => 'İş Başvuruları',
-            'records' => JobApply::with('job_detail.office')->count(),
+            'records' => JobApply::count(),
             'has_search' => null
         );
-        $d['jobapplies'] = JobApply::withTrashed()->with('job_detail.office')->paginate(10);
+        // Silinen başvurular listelenmez; en yeni başvuru en üstte
+        $d['jobapplies'] = JobApply::with('job_detail.office')->orderBy('created_at', 'DESC')->orderBy('id', 'DESC')->paginate(10);
         return view('backend.pages.jobapply', $d);
     }
     /** CV'yi indirir. CV'ler korumalı klasörde olduğundan yalnızca admin girişiyle erişilebilir. */
     public function cv($ja_guid)
     {
-        $apply = JobApply::withTrashed()->where('ja_guid', $ja_guid)->firstOrFail();
+        $apply = JobApply::where('ja_guid', $ja_guid)->firstOrFail();
         $path = CvFiles::path($apply->cv);
         abort_if(is_null($path), 404, 'CV dosyası bulunamadı.');
 
@@ -50,17 +51,30 @@ class JobApplyController extends Controller
 
     public function delete($ja_guid)
     {
-        $delete = JobApply::where('ja_guid', $ja_guid)->first();
-        $delete->delete();
-        return redirect()->back()->with('success', 'İş başvurusu başarıyla kaldırıldı.');
+        $apply = JobApply::where('ja_guid', $ja_guid)->first();
+        if (is_null($apply)) {
+            return redirect()->back()->with('error', 'İş başvurusu daha önce silinmiş veya mevcut değil.');
+        }
+
+        // KVKK: silinen başvurunun CV dosyası da sunucudan kaldırılır
+        $cvPath = CvFiles::path($apply->cv);
+        if ($cvPath) {
+            @unlink($cvPath);
+        }
+        $apply->delete();
+
+        return redirect()->back()->with('success', 'İş başvurusu ve CV dosyası silindi.');
     }
+
     public function readed($ja_guid)
     {
-        
-        $read=JobApply::where('ja_guid',$ja_guid)->first();
-        $read->readed='1';
-        $read->update();
-        return redirect()->back()->with('success','İş ilanı okundu olarak güncellendi.');
+        $apply = JobApply::where('ja_guid', $ja_guid)->first();
+        if (is_null($apply)) {
+            return redirect()->back()->with('error', 'İş başvurusu bulunamadı.');
+        }
+        $apply->readed = '1';
+        $apply->update();
 
+        return redirect()->back()->with('success', 'Başvuru okundu olarak işaretlendi.');
     }
 }
