@@ -6,7 +6,7 @@
         'Telefon'  => $v['phone'] ?? '',
         'Dil'      => $v['lang'] ?? '',
         'Gönderildiği sayfa' => $v['page'] ?? '',
-        'Tarih'    => $v['date'] ?? '',
+        'Talep Tarihi' => $v['date'] ?? '',
         'Talep No' => $v['req_id'] ?? '',
     ];
     $phoneHref = preg_replace('/[^0-9+]/', '', $v['phone'] ?? '');

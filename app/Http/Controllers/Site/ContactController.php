@@ -126,7 +126,7 @@ class ContactController extends Controller
                     'msg' => $r->msg,
                     'lang' => $langNames[$lang] ?? strtoupper($lang),
                     'page' => $r->headers->get('referer'),
-                    'date' => now()->timezone('Europe/Istanbul')->format('d.m.Y H:i'),
+                    'date' => $m->created_at->timezone('Europe/Istanbul')->format('d.m.Y H:i'),
                     'req_id' => $m->id,
                 ]));
             } catch (\Throwable $th) {

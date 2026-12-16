@@ -7,7 +7,7 @@ Telefon: {!! $v['phone'] ?? '' !!}
 @endif
 @if(!empty($v['page']))Gönderildiği sayfa: {!! $v['page'] !!}
 @endif
-@if(!empty($v['date']))Tarih: {!! $v['date'] !!}
+@if(!empty($v['date']))Talep Tarihi: {!! $v['date'] !!}
 @endif
 @if(!empty($v['req_id']))Talep No: {!! $v['req_id'] !!}
 @endif
