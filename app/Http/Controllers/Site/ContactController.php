@@ -102,8 +102,8 @@ class ContactController extends Controller
             return response()->json($d, 200);
         } else {
 
-            // Telefonu sayfa diline göre standart biçime getir (+90 ... / +359 ...)
-            $r->merge(['phone' => Phone::format($r->phone, Phone::defaultCodeForLang(App::getLocale()))]);
+            // Telefon maskesiz, yazıldığı gibi kaydedilir (yalnızca fazla boşluklar temizlenir)
+            $r->merge(['phone' => preg_replace('/\s+/', ' ', trim((string) $r->phone))]);
             $m=new DemoReq();
             $m->req_guid=Str::uuid();
             $m->name=$r->name;
