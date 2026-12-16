@@ -53,6 +53,9 @@
 
     defaultCode = defaultCode || '90';
 
+    // Yalnızca "0" ya da "00" yazıldıysa henüz karar verme: 0532... (yerel) mi 00359... (uluslararası) mı belli değil
+    if (raw.charAt(0) !== '+' && (digits === '0' || digits === '00')) return digits;
+
     if (raw.charAt(0) !== '+') {
       if (digits.indexOf('00') === 0) {
         digits = digits.slice(2);                       // 00359... -> 359...
@@ -104,11 +107,76 @@
 
   var SELECTOR = 'input.phone, input.js-phone';
 
-  $(document).on('input', SELECTOR, function () {
+  /** Biçimlendirilmiş metinde, baştan n. rakamın hemen arkasındaki konum */
+  function caretAfterDigits(value, n) {
+    if (n <= 0) return value.charAt(0) === '+' ? 1 : 0;
+    var seen = 0;
+    for (var i = 0; i < value.length; i++) {
+      if (/\d/.test(value.charAt(i)) && ++seen === n) return i + 1;
+    }
+    return value.length;
+  }
+
+  function setCaret(input, pos) {
+    try { input.setSelectionRange(pos, pos); } catch (e) { /* bazı input türleri desteklemez */ }
+  }
+
+  // Boşluk/parantez gibi biçim işaretlerinin arkasından silinince işaret biçimlendirmede geri geldiği için
+  // tuş "çalışmıyor" gibi görünüyordu: bu durumda imlecin solundaki/sağındaki ilk rakam silinir.
+  $(document).on('keydown', SELECTOR, function (e) {
+    if (e.key !== 'Backspace' && e.key !== 'Delete') return;
+    var v = this.value, s = this.selectionStart, end = this.selectionEnd;
+    if (s === null || s !== end) return;
+    var j;
+    if (e.key === 'Backspace') {
+      if (s === 0 || /\d/.test(v.charAt(s - 1))) return;
+      for (j = s - 1; j >= 0 && !/\d/.test(v.charAt(j)); j--);
+    } else {
+      if (s >= v.length || /\d/.test(v.charAt(s))) return;
+      for (j = s; j < v.length && !/\d/.test(v.charAt(j)); j++);
+      if (j >= v.length) return;
+    }
+    if (j < 0) return;
+    e.preventDefault();
+    this.value = v.slice(0, j) + v.slice(j + 1);
+    setCaret(this, j);
+    $(this).trigger({ type: 'input', deleting: true });
+  });
+
+  $(document).on('input', SELECTOR, function (e) {
     var code = defaultCodeFor(this);
     var typed = this.value;
+    var inputType = (e.originalEvent && e.originalEvent.inputType) || '';
+    var deleting = e.deleting || inputType.indexOf('delete') === 0;
+
+    // İmleçten önceki rakam sayısı: biçimlendirmeden sonra imleç aynı rakamın arkasına konur
+    var caret = this.selectionStart === null ? typed.length : this.selectionStart;
+    var typedDigits = typed.replace(/\D/g, '');
+    var digitsBefore = typed.slice(0, caret).replace(/\D/g, '').length;
+
     var formatted = format(typed, code);
-    if (formatted !== this.value) this.value = formatted;
+    var formattedDigits = formatted.replace(/\D/g, '');
+
+    // Silerken yalnızca ülke kodu (veya bir parçası: +9, +90, +35...) kaldıysa alanı tamamen temizle
+    if (deleting && formatted.charAt(0) === '+' &&
+        ('90'.indexOf(formattedDigits) === 0 || '359'.indexOf(formattedDigits) === 0)) {
+      formatted = '';
+      formattedDigits = '';
+    }
+
+    if (formatted !== this.value) {
+      this.value = formatted;
+      // Başa eklenen/çıkarılan ülke kodu kadar kaydır: 0532 -> +90 532 (+1), 532 -> +90 532 (+2), 00359 -> +359 (-2)
+      var shift = 0;
+      if (digitsBefore > 0 && typed.trim().charAt(0) !== '+') {
+        if (typedDigits.indexOf('00') === 0) shift = -2;
+        else if (typedDigits.charAt(0) === '0') shift = code.length - 1;
+        else if (!startsWithKnownCode(typedDigits)) shift = code.length;
+      }
+      if (document.activeElement === this) {
+        setCaret(this, caretAfterDigits(formatted, Math.min(digitsBefore + shift, formattedDigits.length)));
+      }
+    }
     this.setAttribute('data-applied-code', code);
     // Dil değişince kesilen hane kaybolmasın: yazılan ulusal numarayı (baştaki 0 olmadan) sakla
     var digits = typed.replace(/\D/g, '');
