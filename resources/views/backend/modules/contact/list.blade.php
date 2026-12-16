@@ -29,7 +29,8 @@
             <th style="max-width: 30px">ID</th>
             <th style="min-width: 200px">Ad Soyad</th>
             <th style="min-width: 50px">Telefon</th>
-            <th style="min-width: 50">E-mail</th>
+            <th style="min-width: 50px">E-mail</th>
+            <th style="min-width: 140px">Gönderilme Tarihi</th>
             <th class="pr-0 text-right" style="min-width: 160px">İşlemler</th>
           </tr>
         </thead>
@@ -43,6 +44,7 @@
             </td>
             <td>{{ $c->phone }}</td>
             <td>{{ $c->email }}</td>
+            <td class="text-nowrap">{{ optional($c->created_at)->timezone('Europe/Istanbul')->format('d.m.Y H:i') }}</td>
             <td class="pr-0 text-right">
               <a href="#" data-toggle="modal" data-target="#modal_{{ $c->contact_guid }}"
                 class="btn btn-icon btn-light btn-hover-primary btn-sm mx-3">
@@ -124,10 +126,13 @@
                         <input type="text" class="form-control" value="{{ $c->company_name }}" name="linkedin" disabled>
                       </div>
                       <div class="form-group col-6">
-                        <label for="exampleFormControlTextarea2" class="form-label">Mesaj</label>
-                        <textarea class="form-control" name="desc" id="exampleFormControlTextarea2"
-                          rows="3" disabled>{{ $c->message }}</textarea>
+                        <label class="col-form-label">Gönderilme Tarihi</label>
+                        <input type="text" class="form-control" value="{{ optional($c->created_at)->timezone('Europe/Istanbul')->format('d.m.Y H:i') }}" disabled>
                       </div>
+                    </div>
+                    <div class="form-group">
+                      <label class="col-form-label">Mesaj</label>
+                      <textarea class="form-control" rows="6" disabled>{{ $c->message }}</textarea>
                     </div>
                   </div>
                 </div>
@@ -168,11 +173,11 @@
     <!--end::Table-->
   </div>
   <!--end::Body-->
-  {{-- @if($socials->lastPage() > 1)
+  @if($contact->lastPage() > 1)
     <div class="card-footer">
-        {{ $socials->links('backend.modules.global.paginator', ['paginator' => $socials]) }}
-</div>
-@endif --}}
+        {{ $contact->links('backend.modules.global.paginator', ['paginator' => $contact]) }}
+    </div>
+  @endif
 </div>
 @section('js')
 
