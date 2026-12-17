@@ -96,6 +96,19 @@ class LibraryController extends Controller
     }
 
     /**
+     * Eski doküman linkleri (/storage/library/file/{dosya-adı}) müşterilere gönderildiği için
+     * çalışmaya devam eder: dosya adına göre doküman bulunur ve yeni adrese kalıcı yönlendirilir.
+     * Pasif ya da silinmiş dokümanlar yine açılmaz (404).
+     */
+    public function legacyFile($docname)
+    {
+        $lib = Library::where('is_active', '1')->where('docname', basename((string) $docname))->first();
+        abort_if(is_null($lib), 404);
+
+        return redirect()->route('lib_file', $lib->library_guid, 301);
+    }
+
+    /**
      * Doküman bu dilde yoksa (ör. dil değiştirilince) 404 yerine listeye yönlendirilir:
      * aynı kategoride bu dilde doküman varsa o kategoriye, yoksa kütüphane ana sayfasına.
      * Hiçbir dilde olmayan adres 404 olarak kalır.
