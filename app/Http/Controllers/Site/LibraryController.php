@@ -118,23 +118,39 @@ class LibraryController extends Controller
         return LibraryFiles::looseFileResponse($docname);
     }
 
-    /** Eski dosya adı yeniden yüklenmişse (ad-{16 rastgele karakter}.uzantı) en son yüklenen aktif doküman. */
+    /**
+     * Eski dosya adına karşılık gelen aktif doküman (yeniden yüklendiyse dosya adı değişmiş olur).
+     * Karşılaştırma tire, boşluk, alt çizgi, Türkçe karakter ve büyük/küçük harf farkı gözetmeden yapılır;
+     * ör. "TurkiyeReferanslar.pdf" şunlarla eşleşir:
+     *   - "turkiye-referanslar-{16 rastgele karakter}.pdf" (dosya "Türkiye Referanslar.pdf" adıyla yüklenmiş)
+     *   - sayfa adresi "turkiye-referanslar" olan doküman
+     * Önce dosya adı, sonra sayfa adresi eşleşmesine bakılır; birden çok varsa Türkçe ve en son güncellenen seçilir.
+     */
     private function reuploadedOf(string $docname): ?Library
     {
-        $ext = strtolower(pathinfo($docname, PATHINFO_EXTENSION));
-        $base = LibraryFiles::baseName(pathinfo($docname, PATHINFO_FILENAME));
-        if ($ext === '' || $base === '') {
+        $key = $this->matchKey(pathinfo($docname, PATHINFO_FILENAME));
+        if ($key === '') {
             return null;
         }
-        $pattern = '/^' . preg_quote($base, '/') . '-[A-Za-z0-9]{16}\\.' . preg_quote($ext, '/') . '$/';
 
-        return Library::where('is_active', '1')
-            ->where('docname', 'like', str_replace(['%', '_'], ['\\%', '\\_'], $base) . '-%')
+        $libs = Library::where('is_active', '1')
+            ->whereNotNull('docname')
+            ->orderByRaw("lang_code = 'tr' DESC")
             ->orderByDesc('updated_at')
-            ->get()
-            ->first(function ($l) use ($pattern) {
-                return preg_match($pattern, (string) $l->docname) === 1;
-            });
+            ->get();
+
+        return $libs->first(function ($l) use ($key) {
+            $base = preg_replace('/-[A-Za-z0-9]{16}$/', '', pathinfo((string) $l->docname, PATHINFO_FILENAME));
+            return $this->matchKey($base) === $key;
+        }) ?? $libs->first(function ($l) use ($key) {
+            return $this->matchKey((string) $l->slug) === $key;
+        });
+    }
+
+    /** "Türkiye Referanslar", "TurkiyeReferanslar", "turkiye-referanslar" => "turkiyereferanslar" */
+    private function matchKey(string $name): string
+    {
+        return str_replace('-', '', \Illuminate\Support\Str::slug($name));
     }
 
     /**
