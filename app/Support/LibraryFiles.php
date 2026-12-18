@@ -79,7 +79,7 @@ class LibraryFiles
     public static function store(UploadedFile $file): string
     {
         $ext = strtolower($file->getClientOriginalExtension());
-        $base = Str::limit(Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'dokuman', 50, '');
+        $base = self::baseName(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'dokuman';
         $name = $base . '-' . Str::random(16) . '.' . $ext;
 
         File::ensureDirectoryExists(self::privateDir(), 0755);
@@ -104,6 +104,27 @@ class LibraryFiles
         return null;
     }
 
+    /** Kaydedilen dosya adının orijinal addan gelen kısmı (store() ve eski linklerin eşleştirilmesi için) */
+    public static function baseName(string $originalName): string
+    {
+        return Str::limit(Str::slug($originalName), 50, '');
+    }
+
+    /**
+     * Hiçbir dokümana ait olmayan, eskiden herkese açık klasörde duran dosyayı verir (ör. KVKK başvuru formu).
+     * Yalnızca izin verilen doküman türleri verilir.
+     */
+    public static function looseFileResponse(string $docname)
+    {
+        $path = self::path($docname);
+        abort_if(is_null($path), 404);
+
+        $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        abort_unless(isset(self::TYPES[$ext]), 404);
+
+        return self::send($path, basename($path), $ext);
+    }
+
     public static function delete(?string $docname): void
     {
         $p = self::path($docname);
@@ -122,6 +143,12 @@ class LibraryFiles
         abort_unless(isset(self::TYPES[$ext]), 404);
 
         $niceName = (Str::slug((string) $lib->title) ?: 'dokuman') . '.' . $ext;
+
+        return self::send($path, $niceName, $ext);
+    }
+
+    private static function send(string $path, string $niceName, string $ext)
+    {
         $headers = [
             'Content-Type' => self::TYPES[$ext],
             'X-Content-Type-Options' => 'nosniff',

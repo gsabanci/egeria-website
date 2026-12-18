@@ -96,16 +96,45 @@ class LibraryController extends Controller
     }
 
     /**
-     * Eski doküman linkleri (/storage/library/file/{dosya-adı}) müşterilere gönderildiği için
-     * çalışmaya devam eder: dosya adına göre doküman bulunur ve yeni adrese kalıcı yönlendirilir.
-     * Pasif ya da silinmiş dokümanlar yine açılmaz (404).
+     * Eski doküman linkleri (/storage/library/file/{dosya-adı}) müşterilere gönderildiği için çalışmaya devam eder:
+     * 1) Bu dosya adına sahip aktif doküman varsa yeni adresine kalıcı yönlendirilir.
+     * 2) Doküman admin panelden yeniden yüklendiyse dosya adı "orijinal-ad-{16 karakter}.uzantı" olur;
+     *    eski adın bu biçimine uyan aktif doküman varsa ona yönlendirilir.
+     * 3) Dosya adı pasif/silinmiş bir dokümana aitse açılmaz (404).
+     * 4) Hiçbir dokümana ait olmayan, klasöre elle konmuş dosyalar (ör. KVKK başvuru formu) eskisi gibi verilir.
      */
     public function legacyFile($docname)
     {
-        $lib = Library::where('is_active', '1')->where('docname', basename((string) $docname))->first();
-        abort_if(is_null($lib), 404);
+        $docname = basename((string) $docname);
 
-        return redirect()->route('lib_file', $lib->library_guid, 301);
+        $lib = Library::where('is_active', '1')->where('docname', $docname)->first()
+            ?? $this->reuploadedOf($docname);
+        if ($lib) {
+            return redirect()->route('lib_file', $lib->library_guid, 301);
+        }
+
+        abort_if(Library::withTrashed()->where('docname', $docname)->exists(), 404);
+
+        return LibraryFiles::looseFileResponse($docname);
+    }
+
+    /** Eski dosya adı yeniden yüklenmişse (ad-{16 rastgele karakter}.uzantı) en son yüklenen aktif doküman. */
+    private function reuploadedOf(string $docname): ?Library
+    {
+        $ext = strtolower(pathinfo($docname, PATHINFO_EXTENSION));
+        $base = LibraryFiles::baseName(pathinfo($docname, PATHINFO_FILENAME));
+        if ($ext === '' || $base === '') {
+            return null;
+        }
+        $pattern = '/^' . preg_quote($base, '/') . '-[A-Za-z0-9]{16}\\.' . preg_quote($ext, '/') . '$/';
+
+        return Library::where('is_active', '1')
+            ->where('docname', 'like', str_replace(['%', '_'], ['\\%', '\\_'], $base) . '-%')
+            ->orderByDesc('updated_at')
+            ->get()
+            ->first(function ($l) use ($pattern) {
+                return preg_match($pattern, (string) $l->docname) === 1;
+            });
     }
 
     /**
